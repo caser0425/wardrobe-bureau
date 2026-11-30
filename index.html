@@ -331,6 +331,7 @@
             <button class="btn ghost" id="btnSample">载入示例数据</button>
             <button class="btn danger-ghost" id="btnWipe">清空全部数据</button>
           </div>
+          <p id="storageInfo" style="margin:10px 0 0;font-size:13px;color:var(--ink-soft)"></p>
         </div>
       </section>
 
@@ -605,6 +606,123 @@ toast("存储空间不足：照片太多啦，请删几张再试");
 }
 }
 
+/* ---------------- 照片存储（IndexedDB） ----------------
+   照片不再塞进 localStorage（上限约 5MB），改存 IndexedDB（通常数百 MB）；
+   localStorage 只存文字台账，物品上以 hasPhoto 标记有无照片。
+   IndexedDB 不可用时自动降级：照片仍随台账以 dataURL 存 localStorage（旧方式）。 */
+var photoCache = {}; // id -> dataURL，仅内存，渲染时从这里取图
+var idbOK = false;
+var idbDB = null;
+function idbOpen() {
+return new Promise(function (resolve) {
+if (!window.indexedDB) { resolve(null); return;}
+var req;
+try { req = indexedDB.open("ywbz_photos_v1", 1);} catch (e) { resolve(null); return;}
+req.onupgradeneeded = function () {
+if (!req.result.objectStoreNames.contains("photos")) req.result.createObjectStore("photos");
+};
+req.onsuccess = function () { resolve(req.result);};
+req.onerror = function () { resolve(null);};
+req.onblocked = function () { resolve(null);};
+});
+}
+function idbTx(mode, fn) {
+return new Promise(function (resolve) {
+if (!idbDB) { resolve(false); return;}
+try {
+var tx = idbDB.transaction("photos", mode);
+fn(tx.objectStore("photos"));
+tx.oncomplete = function () { resolve(true);};
+tx.onerror = function () { resolve(false);};
+tx.onabort = function () { resolve(false);};
+} catch (e) { resolve(false);}
+});
+}
+function idbPut(id, url) { return idbTx("readwrite", function (s) { s.put(url, id);});}
+function idbDel(id) { return idbTx("readwrite", function (s) { s.delete(id);});}
+function idbClearAll() { return idbTx("readwrite", function (s) { s.clear();});}
+function idbGetAll() {
+return new Promise(function (resolve) {
+if (!idbDB) { resolve({}); return;}
+var out = {};
+try {
+var req = idbDB.transaction("photos", "readonly").objectStore("photos").openCursor();
+req.onsuccess = function () {
+var cur = req.result;
+if (cur) { out[cur.key] = cur.value; cur.continue();}
+else resolve(out);
+};
+req.onerror = function () { resolve(out);};
+} catch (e) { resolve(out);}
+});
+}
+function photoOf(item) {
+if (item && photoCache[item.id]) return photoCache[item.id];
+return (item && item.photo) || null;
+}
+function applyPhoto(item, url) {
+if (url) photoCache[item.id] = url; else delete photoCache[item.id];
+item.hasPhoto = !!url;
+if (idbOK) {
+item.photo = null; // 照片只存 IndexedDB，不进 localStorage
+if (url) idbPut(item.id, url); else idbDel(item.id);
+} else {
+item.photo = url || null; // 降级：旧方式
+}
+}
+function removePhoto(id) {
+delete photoCache[id];
+if (idbOK) idbDel(id);
+}
+function clearAllPhotos() {
+photoCache = {};
+if (idbOK) idbClearAll();
+}
+function photoUsage() {
+var total = 0, n = 0, seen = {};
+Object.keys(photoCache).forEach(function (k) { total += photoCache[k].length; n++; seen[k] = 1;});
+if (state) state.items.forEach(function (i) {
+if (i.photo &&!seen[i.id]) { total += i.photo.length; n++;}
+});
+return { count: n, mb: total * 0.75 / 1048576};
+}
+function renderStorageInfo() {
+var el = $("storageInfo");
+if (!el) return;
+var info = photoUsage();
+if (!info.count) { el.textContent = "档案照片占用：暂无照片。"; return;}
+el.textContent = "档案照片占用：共 " + info.count + " 张，约 " + info.mb.toFixed(1) + " MB" +
+(idbOK? "（存于本机大容量照片库，可放心多拍）": "（本机浏览器不支持大容量照片库，照片仍按旧方式保存，数量有限）");
+}
+function initPhotos() {
+idbOpen().then(function (db) {
+idbDB = db;
+idbOK = !!db;
+if (!idbOK) {
+renderStorageInfo();
+setTimeout(function () { toast("提示：本机浏览器不支持大容量照片存储，照片仍按旧方式保存，数量有限");}, 800);
+return;
+}
+idbGetAll().then(function (map) {
+photoCache = map || {};
+// 迁移旧数据：localStorage 里还带着 dataURL 的照片，逐张搬进 IndexedDB，搬成功才从台账里摘除
+var pending = [];
+state.items.forEach(function (it) {
+if (it.photo) { photoCache[it.id] = it.photo; pending.push(it);}
+else if (photoCache[it.id]) it.hasPhoto = true;
+});
+Promise.all(pending.map(function (it) { return idbPut(it.id, it.photo);})).then(function (results) {
+var changed = false;
+pending.forEach(function (it, idx) {
+if (results[idx]) { it.photo = null; it.hasPhoto = true; changed = true;}
+});
+if (changed) save();
+renderAll();
+});
+});
+});
+}
+
 /* ---------------- 业务规则 ---------------- */
 function levelOf(price) {
 var st = state.settings;
@@ -698,7 +816,8 @@ if (msgCb) { var cb = msgCb; msgCb = null; cb();}
 $("msgCancel").addEventListener("click", function () { closeModal("modalMsg"); msgCb = null;});
 
 function thumbHTML(item, cls) {
-if (item.photo) return '<div class="' + (cls || "thumb") + '"><img src="' + item.photo + '" alt="' + esc(item.name) + '的照片" /></div>';
+var p = photoOf(item);
+if (p) return '<div class="' + (cls || "thumb") + '"><img src="' + p + '" alt="' + esc(item.name) + '的照片" /></div>';
 return '<div class="' + (cls || "thumb") + '">' + (ICONS[item.cat] || ICONS["衣服"]) + "</div>";
 }
 function badgeHTML(item) {
@@ -779,6 +898,7 @@ oh += "<li><span><b>" + esc(i.name) + "</b>（" + esc(i.cat) + " · " + esc(leve
 oh += "</ul><p style=\"margin:10px 0 0;font-size:13px;color:var(--ink-soft)\">请到「在职台账」点开档案，为其办理退休手续。</p></div>";
 $("overdueCard").innerHTML = oh;
 }
+renderStorageInfo();
 }
 
 /* ---------------- 渲染：台账 ---------------- */
@@ -849,8 +969,9 @@ if (!item) return;
 detailId = id;
 var lv = levelOf(item.price);
 var rd = retireDateOf(item);
-var photo = item.photo
-? '<div class="detail-photo"><img src="' + item.photo + '" alt="' + esc(item.name) + '的照片" /></div>'
+var photoSrc = photoOf(item);
+var photo = photoSrc
+? '<div class="detail-photo"><img src="' + photoSrc + '" alt="' + esc(item.name) + '的照片" /></div>'
 : '<div class="detail-photo"><div class="ph">' + (ICONS[item.cat] || "") + '<div style="font-size:13px;color:var(--ink-soft);margin-top:6px">暂无照片，可点「编辑档案」补传</div></div></div>';
 var rows =
 row("物品名称", esc(item.name) + badgeHTML(item)) +
@@ -879,6 +1000,7 @@ $("dRetire").addEventListener("click", function () { closeModal("modalDetail"); 
 $("dDel").addEventListener("click", function () {
 showMsg("删除档案？", "确定要删除「" + item.name + "」的档案吗？照片与记录将一并销毁，不可恢复。", "确认删除", function () {
 state.items = state.items.filter(function (i) { return i.id!== item.id;});
+removePhoto(item.id);
 save(); closeModal("modalDetail"); renderAll();
 toast("档案已删除");
 });
@@ -890,6 +1012,7 @@ foot.innerHTML =
 $("dDel2").addEventListener("click", function () {
 showMsg("删除档案？", "确定要删除退休人员「" + item.name + "」的档案吗？不可恢复。", "确认删除", function () {
 state.items = state.items.filter(function (i) { return i.id!== item.id;});
+removePhoto(item.id);
 save(); closeModal("modalDetail"); renderAll();
 toast("档案已删除");
 });
@@ -908,7 +1031,7 @@ $("fPhotoThumb").innerHTML = formPhoto
 }
 function openForm(item) {
 $("itemForm").reset();
-formPhoto = item? (item.photo || null): null;
+formPhoto = item? photoOf(item): null;
 $("fId").value = item? item.id: "";
 $("formTitle").textContent = item? "编辑物品档案": "新物品入职登记";
 $("formSubmit").textContent = item? "保存修改": "批准入职";
@@ -954,14 +1077,14 @@ var reader = new FileReader();
 reader.onload = function () {
 var img = new Image();
 img.onload = function () {
-var max = 900;
+var max = 800;
 var w = img.width, h = img.height;
 var scale = Math.min(1, max / Math.max(w, h));
 var cw = Math.round(w * scale), ch = Math.round(h * scale);
 var canvas = document.createElement("canvas");
 canvas.width = cw; canvas.height = ch;
 canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
-formPhoto = canvas.toDataURL("image/jpeg", 0.82);
+formPhoto = canvas.toDataURL("image/jpeg", 0.75);
 setFormThumb();
 toast("照片已压缩存入档案");
 };
@@ -990,13 +1113,15 @@ return;
 }
 if (id) {
 var it = state.items.find(function (i) { return i.id === id;});
-if (it) { it.name = name; it.cat = cat; it.price = price; it.buyDate = date; it.note = note; it.photo = formPhoto;}
+if (it) { it.name = name; it.cat = cat; it.price = price; it.buyDate = date; it.note = note; applyPhoto(it, formPhoto);}
 toast("档案已更新，级别按现行规定重新核定");
 } else {
-state.items.push({
+var ni = {
 id: uid(), name: name, cat: cat, price: price, buyDate: date,
-note: note, photo: formPhoto, status: "active", retireDate: null, retireDest: null
-});
+note: note, photo: null, hasPhoto: false, status: "active", retireDate: null, retireDest: null
+};
+state.items.push(ni);
+applyPhoto(ni, formPhoto);
 var lv = levelOf(price);
 toast(lv.temp? "入职成功：定级为临时工": "入职成功：定级为" + lv.name);
 }
@@ -1125,6 +1250,7 @@ it("旧帆布鞋", "鞋", 359, "2019-05-20", "鞋底已磨平", { status: "retir
 }
 $("btnSample").addEventListener("click", function () {
 var doLoad = function () {
+clearAllPhotos();
 state.items = sampleItems();
 save(); renderAll();
 toast("示例数据已载入：13 件（含 1 件已退休、1 件应退未退）");
@@ -1135,6 +1261,7 @@ showMsg("载入示例数据？", "当前台账已有 " + state.items.length + " 
 });
 $("btnWipe").addEventListener("click", function () {
 showMsg("清空全部数据？", "将删除全部物品档案、照片与本局设置，核减计时重新起算。此操作不可恢复。", "确认清空", function () {
+clearAllPhotos();
 state = newState();
 save(); renderSettings(); renderAll();
 toast("已清空，全局重新挂牌");
@@ -1164,6 +1291,7 @@ function renderAll() { renderDash(); renderLedger(); renderRetired();}
 load();
 renderSettings();
 renderAll();
+initPhotos();
 if (cutDue()) {
 setTimeout(function () {
 showMsg("", "自本局挂牌之日（" + state.firstVisit + "）起已满一个核减周期，本轮应核减 1 个编制。\n请到总览页「编制核减安排」处办理，或现在就办。", "现在办理", function () { openCutPicker();});
