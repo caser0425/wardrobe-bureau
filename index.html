@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>衣物编制管理局 · 公开试用版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #faf6ee;
+        --paper-2: #f3ecdd;
+        --card: #fffdf8;
+        --ink: #2b2620;
+        --ink-soft: #6f6656;
+        --line: #ddd2bd;
+        --red: #b03a2e;
+        --red-deep: #8c2b21;
+        --red-bright: #c8402f;
+        --gold: #a97e2f;
+        --ok: #3d7a4a;
+        --warn-bg: #fbeae7;
+        --shadow: 0 1px 3px rgba(60, 45, 20, .10), 0 6px 18px rgba(60, 45, 20, .06);
+        --radius: 10px;
+        --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+        --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #1d1a16;
+          --paper-2: #26221c;
+          --card: #2a261f;
+          --ink: #ece4d4;
+          --ink-soft: #b3a78f;
+          --line: #4a4232;
+          --red: #d96a58;
+          --red-deep: #e08a76;
+          --red-bright: #e0684f;
+          --gold: #c9a24d;
+          --ok: #7cb98a;
+          --warn-bg: #40231e;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font-family: inherit; cursor: pointer; }
+      img { max-width: 100%; }
+
+      .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- 红头文件头 ---------- */
+      .doc-head { text-align: center; padding: 26px 8px 0; position: relative; }
+      .doc-head .org {
+        font-family: var(--serif); font-weight: 900;
+        font-size: clamp(30px, 6.4vw, 46px);
+        letter-spacing: .14em; color: var(--red);
+        margin: 0; line-height: 1.25; padding: 0 104px;
+      }
+      .doc-head .org small { display: block; font-size: clamp(12px, 2.6vw, 15px); letter-spacing: .5em; color: var(--ink-soft); font-weight: 700; margin-top: 6px; }
+      .doc-meta {
+        display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        font-size: 12.5px; color: var(--ink-soft); margin: 14px 2px 6px;
+      }
+      .red-rule { border: 0; border-top: 3px solid var(--red); margin: 0; }
+      .red-rule.thin { border-top-width: 1px; margin-top: 2.5px; }
+      .seal {
+        position: absolute; right: 8px; top: 12px; width: 92px; height: 92px;
+        border: 3px solid var(--red-bright); border-radius: 50%;
+        color: var(--red-bright); opacity: .82;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        font-family: var(--serif); font-weight: 700; font-size: 12.5px; line-height: 1.35;
+        transform: rotate(11deg); pointer-events: none;
+        mask-image: radial-gradient(circle, #000 62%, rgba(0,0,0,.88) 100%);
+        -webkit-mask-image: radial-gradient(circle, #000 62%, rgba(0,0,0,.88) 100%);
+      }
+      .seal::before {
+        content: "★"; position: absolute; font-size: 17px; top: 9px; left: 50%; transform: translateX(-50%);
+      }
+      .seal span { padding-top: 14px; letter-spacing: .12em; }
+      @media (max-width: 560px) {
+        .seal { width: 60px; height: 60px; font-size: 9px; top: 8px; right: 2px; }
+        .seal::before { font-size: 12px; top: 5px; }
+        .seal span { padding-top: 10px; }
+        .doc-head .org { padding: 0 56px; letter-spacing: .1em; font-size: 29px; }
+      }
+
+      /* ---------- 导航 ---------- */
+      nav.tabs {
+        display: flex; gap: 6px; margin: 18px 0 20px; flex-wrap: wrap;
+        border-bottom: 2px solid var(--red); padding-bottom: 0;
+      }
+      nav.tabs button {
+        border: 1px solid var(--line); border-bottom: none;
+        background: var(--paper-2); color: var(--ink-soft);
+        padding: 8px 18px; font-size: 15px; font-weight: 700;
+        border-radius: 8px 8px 0 0; min-height: 44px;
+      }
+      nav.tabs button.active { background: var(--red); border-color: var(--red); color: #fff; }
+      @media (prefers-color-scheme: dark) { nav.tabs button.active { color: #1d1a16; } }
+
+      h2.sec {
+        font-family: var(--serif); font-size: 20px; font-weight: 900; letter-spacing: .06em;
+        margin: 26px 0 12px; display: flex; align-items: center; gap: 10px;
+      }
+      h2.sec::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+      h2.sec .no { color: var(--red); }
+
+      /* ---------- 统计卡 ---------- */
+      .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+      .stat {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 12px; text-align: center; box-shadow: var(--shadow);
+      }
+      .stat .num { font-family: var(--serif); font-size: 30px; font-weight: 900; color: var(--red-deep); line-height: 1.15; }
+      .stat .num small { font-size: 14px; font-weight: 700; }
+      .stat .lbl { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; letter-spacing: .08em; }
+      .stat.alert .num { color: var(--red-bright); }
+
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px;
+      }
+
+      /* ---------- 进度条 ---------- */
+      .quota-row { margin: 12px 0; }
+      .quota-row .qr-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+      .quota-row .qr-head b { font-family: var(--serif); }
+      .quota-row .qr-head .full { color: var(--red-bright); font-weight: 700; }
+      .bar { height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+      .bar i { display: block; height: 100%; background: var(--red); border-radius: 99px; transition: width .3s; }
+      .bar i.over { background: var(--red-bright); }
+      .bar i.temp { background: var(--gold); }
+
+      /* ---------- 按钮 ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        border: 1px solid var(--red); background: var(--red); color: #fff;
+        padding: 8px 18px; border-radius: 6px; font-size: 14.5px; font-weight: 700; min-height: 42px;
+      }
+      .btn.ghost { background: transparent; color: var(--red); }
+      .btn.plain { background: var(--card); color: var(--ink); border-color: var(--line); }
+      .btn.danger-ghost { background: transparent; color: var(--red-bright); border-color: var(--red-bright); }
+      .btn.small { min-height: 38px; padding: 5px 12px; font-size: 13.5px; }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      @media (prefers-color-scheme: dark) { .btn { color: #1d1a16; } .btn.ghost, .btn.plain { color: var(--ink); } .btn.ghost { color: var(--red); } }
+
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+      /* ---------- 物品卡片 ---------- */
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 99px; padding: 6px 16px; font-size: 14px; min-height: 40px; font-weight: 500;
+      }
+      .chip.active { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+      @media (prefers-color-scheme: dark) { .chip.active { color: #1d1a16; } }
+
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+      .item {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 12px; display: flex; gap: 12px; cursor: pointer; text-align: left; width: 100%;
+      }
+      .item:hover { border-color: var(--red); }
+      .item.overdue { border-color: var(--red-bright); background: var(--warn-bg); }
+      .thumb {
+        width: 74px; height: 74px; flex: 0 0 74px; border-radius: 8px; overflow: hidden;
+        border: 1px solid var(--line); background: var(--paper-2);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .thumb svg { width: 40px; height: 40px; stroke: var(--ink-soft); fill: none; stroke-width: 1.5; }
+      .item .info { flex: 1; min-width: 0; }
+      .item .name { font-family: var(--serif); font-weight: 900; font-size: 16.5px; margin: 0 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .item .meta { font-size: 12.8px; color: var(--ink-soft); line-height: 1.5; }
+      .item .meta b { color: var(--ink); font-weight: 700; }
+      .badge {
+        display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
+        border: 1px solid var(--red); color: var(--red); border-radius: 4px; padding: 0 6px; line-height: 1.7;
+        vertical-align: 2px; margin-left: 6px; white-space: nowrap;
+      }
+      .badge.temp { border-color: var(--gold); color: var(--gold); }
+      .badge.retired { border-color: var(--ink-soft); color: var(--ink-soft); }
+      .badge.overdue {
+        background: var(--red-bright); border-color: var(--red-bright); color: #fff;
+        animation: blink 1.6s ease-in-out infinite;
+      }
+      @media (prefers-color-scheme: dark) { .badge.overdue { color: #1d1a16; } }
+      @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { .badge.overdue { animation: none; } }
+
+      .empty {
+        text-align: center; padding: 44px 16px; border: 1.5px dashed var(--line); border-radius: var(--radius);
+        color: var(--ink-soft); background: var(--card);
+      }
+      .empty .big { font-family: var(--serif); font-size: 19px; font-weight: 900; color: var(--ink); margin-bottom: 6px; }
+
+      .overdue-list { margin: 0; padding: 0; list-style: none; }
+      .overdue-list li {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        padding: 9px 4px; border-bottom: 1px dashed var(--line); font-size: 14.5px;
+      }
+      .overdue-list li:last-child { border-bottom: none; }
+      .overdue-list .days { color: var(--red-bright); font-weight: 700; white-space: nowrap; }
+
+      .notice {
+        border: 1px solid var(--red); background: var(--warn-bg); border-radius: var(--radius);
+        padding: 13px 15px; font-size: 14.5px; margin-bottom: 14px;
+      }
+      .notice b { color: var(--red-deep); }
+      .notice.neutral { border-color: var(--line); background: var(--card); }
+      .notice.neutral b { color: var(--ink); }
+
+      /* ---------- 表单 / 弹窗 ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(30, 22, 12, .55);
+        display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 0;
+      }
+      .overlay.open { display: flex; }
+      .sheet {
+        background: var(--paper); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+        border-radius: 14px 14px 0 0; padding: 20px 18px 26px; box-shadow: var(--shadow);
+      }
+      @media (min-width: 640px) {
+        .overlay { align-items: center; padding: 20px; }
+        .sheet { border-radius: 14px; }
+      }
+      .sheet h3 { font-family: var(--serif); font-size: 19px; font-weight: 900; margin: 0 0 4px; letter-spacing: .04em; }
+      .sheet .sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 14px; }
+      .field { margin-bottom: 13px; }
+      .field label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 5px; }
+      .field label .req { color: var(--red-bright); }
+      .field input, .field select, .field textarea {
+        width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+        color: var(--ink); padding: 9px 11px; font-size: 15px; font-family: inherit; min-height: 44px;
+      }
+      .field textarea { min-height: 64px; resize: vertical; }
+      .field .hint { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+      .photo-pick { display: flex; gap: 12px; align-items: center; }
+      .photo-pick .thumb { width: 84px; height: 84px; flex-basis: 84px; }
+      .photo-btns { display: flex; flex-direction: column; gap: 8px; }
+      .level-preview {
+        border: 1px dashed var(--red); border-radius: 8px; padding: 9px 12px; font-size: 14px;
+        background: var(--warn-bg); display: none;
+      }
+      .level-preview.show { display: block; }
+      .sheet .foot { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+      .sheet .foot .btn { flex: 1; }
+
+      .detail-photo { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 14px; background: var(--paper-2); }
+      .detail-photo img { width: 100%; max-height: 320px; object-fit: contain; display: block; background: var(--paper-2); }
+      .detail-photo .ph { padding: 34px 0; text-align: center; }
+      .detail-photo .ph svg { width: 64px; height: 64px; stroke: var(--ink-soft); fill: none; stroke-width: 1.3; }
+      dl.archive { margin: 0; display: grid; grid-template-columns: 96px 1fr; row-gap: 7px; font-size: 14.5px; }
+      dl.archive dt { color: var(--ink-soft); }
+      dl.archive dd { margin: 0; font-weight: 500; }
+
+      /* ---------- 设置 ---------- */
+      .set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+      .tier-row { display: grid; grid-template-columns: 1fr 1fr .8fr; gap: 8px; margin-bottom: 8px; }
+      .tier-row input { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); padding: 8px 10px; font-size: 14.5px; min-height: 42px; font-family: inherit; }
+      .tier-head { display: grid; grid-template-columns: 1fr 1fr .8fr; gap: 8px; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 5px; }
+
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--paper); padding: 11px 20px; border-radius: 99px;
+        font-size: 14.5px; font-weight: 500; opacity: 0; pointer-events: none; transition: all .25s; z-index: 99;
+        max-width: calc(100vw - 32px); text-align: center; box-shadow: var(--shadow);
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      footer.colophon { margin-top: 40px; text-align: center; font-size: 12.5px; color: var(--ink-soft); line-height: 1.9; }
+      .view { display: none; }
+      .view.active { display: block; }
+      .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      .toolbar h2.sec { margin: 10px 0; flex: 1; min-width: 160px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="doc-head">
+        <p class="org">衣物编制管理局<small>衣 编 局</small></p>
+        <div class="seal"><span>衣物编制<br />管理局印</span></div>
+        <div class="doc-meta">
+          <span>衣编〔2026〕第 1 号</span>
+          <span>公开试用版 · 数据存本机浏览器</span>
+          <span>签发：局长（你本人）</span>
+        </div>
+        <hr class="red-rule" />
+        <hr class="red-rule thin" />
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button data-view="dash" class="active" role="tab">总览</button>
+        <button data-view="ledger" role="tab">在职台账</button>
+        <button data-view="retired" role="tab">退休名册</button>
+        <button data-view="settings" role="tab">设置</button>
+      </nav>
+
+      <!-- ============ 总览 ============ -->
+      <section id="view-dash" class="view active">
+        <div id="cutBanner"></div>
+        <div class="stats" id="statCards"></div>
+
+        <h2 class="sec"><span class="no">一、</span>编制使用情况</h2>
+        <div class="card" id="quotaCard"></div>
+
+        <h2 class="sec"><span class="no">二、</span>编制核减安排</h2>
+        <div class="card" id="cutCard"></div>
+
+        <h2 class="sec"><span class="no">三、</span>应退未退人员名单</h2>
+        <div id="overdueCard"></div>
+
+        <h2 class="sec"><span class="no">四、</span>数据管理</h2>
+        <div class="card">
+          <p style="margin:0 0 4px">台账初始为空。想先看看全局怎么运转，可载入 13 件示例物品（含 1 件已退休、1 件应退未退）练手；正式使用前清空即可。</p>
+          <div class="btn-row">
+            <button class="btn ghost" id="btnSample">载入示例数据</button>
+            <button class="btn danger-ghost" id="btnWipe">清空全部数据</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 在职台账 ============ -->
+      <section id="view-ledger" class="view">
+        <div class="toolbar">
+          <h2 class="sec"><span class="no">§</span>在职人员台账</h2>
+          <button class="btn" id="btnAdd">＋ 新物品入职</button>
+        </div>
+        <div class="chips" id="filterChips"></div>
+        <div class="grid" id="ledgerGrid"></div>
+        <div id="ledgerEmpty"></div>
+      </section>
+
+      <!-- ============ 退休名册 ============ -->
+      <section id="view-retired" class="view">
+        <div class="toolbar">
+          <h2 class="sec"><span class="no">§</span>退休人员名册</h2>
+        </div>
+        <p style="color:var(--ink-soft);font-size:14px;margin:4px 0 14px">已办理退休手续的物品在此留档，名额已释放。感谢它们多年的服役。</p>
+        <div class="grid" id="retiredGrid"></div>
+        <div id="retiredEmpty"></div>
+      </section>
+
+      <!-- ============ 设置 ============ -->
+      <section id="view-settings" class="view">
+        <h2 class="sec"><span class="no">§</span>编制与级别设置</h2>
+        <div class="card">
+          <div class="field">
+            <label>各类编制上限（件）</label>
+            <div class="set-grid" id="quotaInputs"></div>
+          </div>
+          <div class="set-grid">
+            <div class="field">
+              <label>临时工人数上限（件）</label>
+              <input type="number" id="setTempCap" min="0" step="1" aria-label="临时工人数上限" />
+            </div>
+            <div class="field">
+              <label>临时工价格线（元，低于此价为临时工）</label>
+              <input type="number" id="setTempPrice" min="0" step="1" aria-label="临时工价格线" />
+            </div>
+            <div class="field">
+              <label>编制核减周期（年）</label>
+              <input type="number" id="setCycle" min="1" step="1" aria-label="编制核减周期" />
+              <div class="hint">自首次打开之日起算，每满一个周期核减 1 个编制。</div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:6px">
+            <label>编制内级别（按价格定级，价格越高、服役越久）</label>
+            <div class="tier-head"><span>级别名称</span><span>起始价格（元）</span><span>服役年限</span></div>
+            <div id="tierInputs"></div>
+            <div class="hint">改动后，已入职物品的级别与预计退休日期将按新规重新核定。</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnSaveSettings">保存设置</button>
+            <button class="btn plain" id="btnResetSettings">恢复默认</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="colophon">
+        衣物编制管理局 · 内部文件 请勿外传（其实随便传）<br />
+        本局宗旨：退休一个，才能进一个；两年核减，减负前行。
+      </footer>
+    </div>
+
+    <!-- ============ 弹窗：入职 / 编辑 ============ -->
+    <div class="overlay" id="modalForm">
+      <div class="sheet">
+        <h3 id="formTitle">新物品入职登记</h3>
+        <p class="sub">衣编局表一 · 物品入职登记表（带 <span style="color:var(--red-bright)">*</span> 为必填）</p>
+        <form id="itemForm" novalidate>
+          <input type="hidden" id="fId" />
+          <div class="field">
+            <label>物品照片</label>
+            <div class="photo-pick">
+              <div class="thumb" id="fPhotoThumb"></div>
+              <div class="photo-btns">
+                <label class="btn plain small" for="fPhoto" style="margin:0">拍照 / 选图</label>
+                <input type="file" id="fPhoto" accept="image/*" hidden />
+                <button type="button" class="btn danger-ghost small" id="fPhotoDel">删除照片</button>
+              </div>
+            </div>
+            <div class="hint">照片将压缩后存于本机浏览器，仅你可见。</div>
+          </div>
+          <div class="field">
+            <label>物品名称 <span class="req">*</span></label>
+            <input type="text" id="fName" placeholder="如：藏青羊毛大衣" maxlength="40" />
+          </div>
+          <div class="set-grid">
+            <div class="field">
+              <label>类别 <span class="req">*</span></label>
+              <select id="fCat">
+                <option value="衣服">衣服</option>
+                <option value="鞋">鞋</option>
+                <option value="包">包</option>
+                <option value="首饰">首饰</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>购买价格（元）<span class="req">*</span></label>
+              <input type="number" id="fPrice" min="0" step="0.01" placeholder="如：1299" />
+            </div>
+          </div>
+          <div class="field">
+            <label>入职日期（购买日期）<span class="req">*</span></label>
+            <input type="date" id="fDate" />
+          </div>
+          <div class="level-preview" id="levelPreview"></div>
+          <div class="field" style="margin-top:13px">
+            <label>备注</label>
+            <textarea id="fNote" placeholder="品牌、购入渠道、特殊说明……" maxlength="200"></textarea>
+          </div>
+          <div class="foot">
+            <button type="button" class="btn plain" data-close>取消</button>
+            <button type="submit" class="btn" id="formSubmit">批准入职</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：详情 ============ -->
+    <div class="overlay" id="modalDetail">
+      <div class="sheet">
+        <h3>物品档案</h3>
+        <p class="sub">衣编局档 · 一人一档，退休留存</p>
+        <div id="detailBody"></div>
+        <div class="foot" id="detailFoot" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：办理退休 ============ -->
+    <div class="overlay" id="modalRetire">
+      <div class="sheet">
+        <h3>办理退休手续</h3>
+        <p class="sub" id="retireSub"></p>
+        <form id="retireForm" novalidate>
+          <input type="hidden" id="rId" />
+          <div class="field">
+            <label>退休日期</label>
+            <input type="date" id="rDate" />
+          </div>
+          <div class="field">
+            <label>退休去向</label>
+            <select id="rDest">
+              <option value="扔掉">扔掉</option>
+              <option value="送人">送人</option>
+              <option value="二手卖掉">二手卖掉</option>
+              <option value="捐赠">捐赠</option>
+            </select>
+          </div>
+          <div class="foot" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+            <button type="button" class="btn plain" data-close style="flex:1">再想想</button>
+            <button type="submit" class="btn" style="flex:1">确认退休</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：通用确认 / 提示 ============ -->
+    <div class="overlay" id="modalMsg">
+      <div class="sheet" style="max-width:440px">
+        <h3 id="msgTitle">通知</h3>
+        <p id="msgBody" style="font-size:15px;margin:10px 0 4px;white-space:pre-line"></p>
+        <div id="msgExtra"></div>
+        <div class="foot" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+          <button type="button" class="btn plain" id="msgCancel" style="flex:1">取消</button>
+          <button type="button" class="btn" id="msgOk" style="flex:1">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+"use strict";
+var KEY = "ywbz_trial_v1";
+var CATS = ["衣服", "鞋", "包", "首饰"];
+var DESTS = ["扔掉", "送人", "二手卖掉", "捐赠"];
+
+var ICONS = {
+"衣服": '<svg viewBox="0 0 48 48"><path d="M17 8 L8 14 L12 24 L16 21 L16 40 L32 40 L32 21 L36 24 L40 14 L31 8 C31 11 28.5 13 24 13 C19.5 13 17 11 17 8 Z"/></svg>',
+"鞋": '<svg viewBox="0 0 48 48"><path d="M6 32 L6 38 L42 38 L42 33 C42 28 34 27 28 23 L18 14 L18 24 L6 27 Z"/><path d="M20 19 L26 22 M18 23 L24 26"/></svg>',
+"包": '<svg viewBox="0 0 48 48"><path d="M12 18 L36 18 L38 40 L10 40 Z"/><path d="M18 18 L18 14 C18 9 30 9 30 14 L30 18"/><path d="M18 26 L30 26"/></svg>',
+"首饰": '<svg viewBox="0 0 48 48"><circle cx="24" cy="17" r="8"/><path d="M24 25 L17 38 L24 33 L31 38 Z"/></svg>'
+};
+
+function defaultSettings() {
+return {
+quotas: { "衣服": 30, "鞋": 10, "包": 8, "首饰": 12},
+tempCap: 20,
+tempPrice: 500,
+cycleYears: 2,
+tiers: [
+{ name: "科员级", min: 500, years: 3},
+{ name: "副科级", min: 1000, years: 5},
+{ name: "处级", min: 3000, years: 8},
+{ name: "局级", min: 6000, years: 10}
+]
+};
+}
+function todayStr() {
+var d = new Date();
+return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function pad(n) { return (n < 10? "0": "") + n;}
+function parseDate(s) {
+if (!s) return null;
+var p = s.split("-");
+return new Date(+p[0], +p[1] - 1, +p[2]);
+}
+function fmtDate(d) {
+return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function addYears(s, y) {
+var d = parseDate(s); if (!d) return null;
+d.setFullYear(d.getFullYear() + y);
+return fmtDate(d);
+}
+function daysBetween(a, b) { // b - a, in days
+var da = parseDate(a), db = parseDate(b);
+if (!da ||!db) return 0;
+return Math.round((db - da) / 86400000);
+}
+function servedText(buy) {
+var days = daysBetween(buy, todayStr());
+if (days < 0) return "尚未入职";
+if (days < 30) return days + " 天";
+var months = Math.floor(days / 30.44);
+if (months < 12) return months + " 个月";
+var y = Math.floor(months / 12), m = months % 12;
+return y + " 年" + (m? " " + m + " 个月": "");
+}
+function money(n) {
+return "¥" + Number(n || 0).toLocaleString("zh-CN", { maximumFractionDigits: 2});
+}
+function esc(s) {
+return String(s == null? "": s).replace(/[&<>"']/g, function (c) {
+return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+});
+}
+function uid() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);}
+
+/* ---------------- 状态 ---------------- */
+var state = null;
+function newState() {
+var s = defaultSettings();
+return {
+firstVisit: todayStr(),
+cutsDone: 0,
+settings: s,
+items: []
+};
+}
+function load() {
+try {
+var raw = localStorage.getItem(KEY);
+if (raw) {
+var parsed = JSON.parse(raw);
+if (parsed && parsed.settings && parsed.items) { state = parsed; return;}
+}
+} catch (e) { /* 损坏则重建 */}
+state = newState();
+save();
+}
+function save() {
+try {
+localStorage.setItem(KEY, JSON.stringify(state));
+} catch (e) {
+toast("存储空间不足：照片太多啦，请删几张再试");
+}
+}
+
+/* ---------------- 业务规则 ---------------- */
+function levelOf(price) {
+var st = state.settings;
+if (price < st.tempPrice) return { temp: true, name: "临时工", years: null};
+var tiers = st.tiers.slice().sort(function (a, b) { return a.min - b.min;});
+var cur = tiers[0];
+for (var i = 0; i < tiers.length; i++) { if (price >= tiers[i].min) cur = tiers[i];}
+return { temp: false, name: cur.name, years: cur.years};
+}
+function retireDateOf(item) {
+var lv = levelOf(item.price);
+if (lv.temp) return null;
+return addYears(item.buyDate, lv.years);
+}
+function isOverdue(item) {
+if (item.status!== "active") return false;
+var rd = retireDateOf(item);
+return rd!== null && daysBetween(rd, todayStr()) > 0;
+}
+function activeItems() { return state.items.filter(function (i) { return i.status === "active";});}
+function retiredItems() { return state.items.filter(function (i) { return i.status === "retired";});}
+function catCount(cat) {
+return activeItems().filter(function (i) { return i.cat === cat &&!levelOf(i.price).temp;}).length;
+}
+function tempCount() {
+return activeItems().filter(function (i) { return levelOf(i.price).temp;}).length;
+}
+function totalQuota() {
+var q = state.settings.quotas, t = 0;
+CATS.forEach(function (c) { t += +q[c] || 0;});
+return t;
+}
+// 校验新增/修改后是否超编；excludeId 为编辑时排除自身
+function quotaCheck(cat, price, excludeId) {
+var lv = levelOf(price);
+if (lv.temp) {
+var n = activeItems().filter(function (i) { return i.id!== excludeId && levelOf(i.price).temp;}).length;
+if (n >= state.settings.tempCap) {
+return "驳回：临时工已达上限 " + state.settings.tempCap + " 件。\n临时工虽不占编制，也不能无限扩招——请先清退一件再来报到。";
+}
+return null;
+}
+var m = activeItems().filter(function (i) { return i.id!== excludeId && i.cat === cat &&!levelOf(i.price).temp;}).length;
+var cap = +state.settings.quotas[cat] || 0;
+if (m >= cap) {
+return "驳回：「" + cat + "」类编制已满（" + m + "/" + cap + "）。\n本局规矩：一进一出。请先为一件「" + cat + "」办理退休，名额释放后再来报到。";
+}
+return null;
+}
+function nextCutDate() {
+return addYears(state.firstVisit, state.settings.cycleYears * (state.cutsDone + 1));
+}
+function cutDue() {
+var nd = nextCutDate();
+return nd && daysBetween(nd, todayStr()) >= 0;
+}
+
+/* ---------------- DOM 工具 ---------------- */
+function $(id) { return document.getElementById(id);}
+var toastTimer = null;
+function toast(msg) {
+var t = $("toast");
+t.textContent = msg;
+t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function () { t.classList.remove("show");}, 2600);
+}
+function openModal(id) { $(id).classList.add("open");}
+function closeModal(id) { $(id).classList.remove("open");}
+document.querySelectorAll(".overlay").forEach(function (ov) {
+ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("open");});
+});
+document.querySelectorAll("[data-close]").forEach(function (b) {
+b.addEventListener("click", function () { b.closest(".overlay").classList.remove("open");});
+});
+
+var msgCb = null;
+function showMsg(title, body, okText, cb, extraHTML) {
+$("msgTitle").textContent = title;
+$("msgBody").textContent = body;
+$("msgOk").textContent = okText || "确定";
+$("msgCancel").style.display = cb? "": "none";
+$("msgExtra").innerHTML = extraHTML || "";
+msgCb = cb || null;
+openModal("modalMsg");
+}
+$("msgOk").addEventListener("click", function () {
+closeModal("modalMsg");
+if (msgCb) { var cb = msgCb; msgCb = null; cb();}
+});
+$("msgCancel").addEventListener("click", function () { closeModal("modalMsg"); msgCb = null;});
+
+function thumbHTML(item, cls) {
+if (item.photo) return '<div class="' + (cls || "thumb") + '"><img src="' + item.photo + '" alt="' + esc(item.name) + '的照片" /></div>';
+return '<div class="' + (cls || "thumb") + '">' + (ICONS[item.cat] || ICONS["衣服"]) + "</div>";
+}
+function badgeHTML(item) {
+var lv = levelOf(item.price);
+var h = "";
+if (item.status === "retired") h += '<span class="badge retired">已退休</span>';
+else if (lv.temp) h += '<span class="badge temp">临时工</span>';
+else h += '<span class="badge">' + esc(lv.name) + "</span>";
+if (isOverdue(item)) h += '<span class="badge overdue">应退未退</span>';
+return h;
+}
+
+/* ---------------- 渲染：总览 ---------------- */
+function renderDash() {
+var act = activeItems();
+var staffed = act.filter(function (i) { return!levelOf(i.price).temp;}).length;
+var temps = act.length - staffed;
+var tq = totalQuota();
+var vacant = Math.max(0, tq - staffed);
+var overdue = act.filter(isOverdue);
+var totalValue = act.reduce(function (s, i) { return s + (+i.price || 0);}, 0);
+
+$("statCards").innerHTML =
+stat(tq, "总编制（件）") +
+stat(staffed, "在编人数") +
+stat(temps, "临时工人数") +
+stat(vacant, "空编数") +
+stat(overdue.length, "应退未退", overdue.length > 0) +
+'<div class="stat"><div class="num" style="font-size:24px;padding-top:5px">' + money(totalValue) + '</div><div class="lbl">在职物品总价值</div></div>';
+
+function stat(n, lbl, alert) {
+return '<div class="stat' + (alert? " alert": "") + '"><div class="num">' + n + '</div><div class="lbl">' + lbl + "</div></div>";
+}
+
+// 编制进度
+var qh = "";
+CATS.forEach(function (c) {
+var used = catCount(c), cap = +state.settings.quotas[c] || 0;
+var pct = cap > 0? Math.min(100, Math.round(used / cap * 100)): 100;
+qh += '<div class="quota-row"><div class="qr-head"><b>' + c + '</b><span>' +
+(used >= cap? '<span class="full">已满编</span> ': "") + used + " / " + cap + " 件</span></div>" +
+'<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+});
+var tc = tempCount(), tcap = +state.settings.tempCap || 0;
+var tpct = tcap > 0? Math.min(100, Math.round(tc / tcap * 100)): 100;
+qh += '<div class="quota-row"><div class="qr-head"><b>临时工（不占编制）</b><span>' +
+(tc >= tcap? '<span class="full">已达上限</span> ': "") + tc + " / " + tcap + ' 件</span></div>' +
+'<div class="bar"><i class="temp" style="width:' + tpct + '%"></i></div></div>';
+qh += '<p style="margin:10px 0 0;font-size:13px;color:var(--ink-soft)">满编类别新增物品将被驳回：先退休一个，才能进一个。</p>';
+$("quotaCard").innerHTML = qh;
+
+// 核减
+var nd = nextCutDate();
+var daysLeft = daysBetween(todayStr(), nd);
+if (cutDue()) {
+$("cutCard").innerHTML = '<p style="margin:0 0 6px"><b style="color:var(--red-bright)">核减已到期。</b>本轮应核减 1 个编制，请局长裁定减哪个类别。</p>' +
+'<div class="btn-row"><button class="btn" id="btnDoCut">办理本轮核减</button></div>';
+$("btnDoCut").addEventListener("click", openCutPicker);
+$("cutBanner").innerHTML = '<div class="notice"><b></b>编制核减已到期，请尽快办理：选择一个类别核减 1 个编制。</div>';
+} else {
+$("cutCard").innerHTML =
+'<p style="margin:0">本局自 <b>' + esc(state.firstVisit) + '</b> 挂牌起，每 <b>' + state.settings.cycleYears + ' 年</b>核减 1 个编制，减轻负担。</p>' +
+'<p style="margin:8px 0 0">下次核减日期：<b>' + esc(nd) + '</b>，距今还有 <b style="color:var(--red)">' + daysLeft + ' 天</b>。' +
+(state.cutsDone > 0? "已累计核减 " + state.cutsDone + " 次。": "") + "</p>";
+$("cutBanner").innerHTML = "";
+}
+
+// 应退未退
+if (!overdue.length) {
+$("overdueCard").innerHTML = '<div class="card"><p style="margin:0">暂无。全局同志均在服役期内，秩序井然。</p></div>';
+} else {
+var oh = '<div class="card"><ul class="overdue-list">';
+overdue.forEach(function (i) {
+var rd = retireDateOf(i);
+oh += "<li><span><b>" + esc(i.name) + "</b>（" + esc(i.cat) + " · " + esc(levelOf(i.price).name) + "）应于 " + esc(rd) + ' 退休</span>' +
+'<span class="days">已超期 ' + daysBetween(rd, todayStr()) + ' 天</span></li>';
+});
+oh += "</ul><p style=\"margin:10px 0 0;font-size:13px;color:var(--ink-soft)\">请到「在职台账」点开档案，为其办理退休手续。</p></div>";
+$("overdueCard").innerHTML = oh;
+}
+}
+
+/* ---------------- 渲染：台账 ---------------- */
+var filter = "全部";
+function renderChips() {
+var opts = ["全部", "衣服", "鞋", "包", "首饰", "临时工"];
+$("filterChips").innerHTML = opts.map(function (o) {
+return '<button class="chip' + (filter === o? " active": "") + '" data-f="' + o + '">' + o + "</button>";
+}).join("");
+$("filterChips").querySelectorAll(".chip").forEach(function (ch) {
+ch.addEventListener("click", function () { filter = ch.getAttribute("data-f"); renderLedger();});
+});
+}
+function itemCard(item) {
+var lv = levelOf(item.price);
+var rd = retireDateOf(item);
+var meta = "";
+if (item.status === "retired") {
+meta = "入职 " + esc(item.buyDate) + " · 购入价 " + money(item.price) + "<br>退休 " + esc(item.retireDate || "") + " · 去向：" + esc(item.retireDest || "");
+} else if (lv.temp) {
+meta = "购入价 " + money(item.price) + " · 入职 " + esc(item.buyDate) + "<br>已服役 " + servedText(item.buyDate) + " · 临时工无固定服役期";
+} else {
+meta = "购入价 " + money(item.price) + " · 入职 " + esc(item.buyDate) + "<br>已服役 " + servedText(item.buyDate) + " · 预计退休 " + esc(rd);
+}
+return '<button class="item' + (isOverdue(item)? " overdue": "") + '" data-id="' + item.id + '">' +
+thumbHTML(item) +
+'<span class="info"><span class="name">' + esc(item.name) + badgeHTML(item) + '</span>' +
+'<span class="meta" style="display:block">' + meta + "</span></span></button>";
+}
+function renderLedger() {
+renderChips();
+var list = activeItems().filter(function (i) {
+if (filter === "全部") return true;
+if (filter === "临时工") return levelOf(i.price).temp;
+return i.cat === filter;
+});
+list.sort(function (a, b) {
+var oa = isOverdue(a)? 0: 1, ob = isOverdue(b)? 0: 1;
+if (oa!== ob) return oa - ob;
+return a.buyDate < b.buyDate? -1: 1;
+});
+$("ledgerGrid").innerHTML = list.map(itemCard).join("");
+$("ledgerEmpty").innerHTML = list.length? "":
+'<div class="empty"><div class="big">' + (activeItems().length? "该类别暂无在职物品": "台账空空如也") + "</div>" +
+(activeItems().length? "换个筛选看看，或办理一件新物品入职。": "点击右上角「新物品入职」，把第一件衣服报到进来。") + "</div>";
+bindCards($("ledgerGrid"));
+}
+function renderRetired() {
+var list = retiredItems().slice().sort(function (a, b) {
+return (a.retireDate || "") < (b.retireDate || "")? 1: -1;
+});
+$("retiredGrid").innerHTML = list.map(itemCard).join("");
+$("retiredEmpty").innerHTML = list.length? "":
+'<div class="empty"><div class="big">名册尚无人退休</div>物品到龄或在台账中办理退休后，会转入此名册留档。</div>';
+bindCards($("retiredGrid"));
+}
+function bindCards(container) {
+container.querySelectorAll(".item").forEach(function (el) {
+el.addEventListener("click", function () { openDetail(el.getAttribute("data-id"));});
+});
+}
+
+/* ---------------- 详情 ---------------- */
+var detailId = null;
+function openDetail(id) {
+var item = state.items.find(function (i) { return i.id === id;});
+if (!item) return;
+detailId = id;
+var lv = levelOf(item.price);
+var rd = retireDateOf(item);
+var photo = item.photo
+? '<div class="detail-photo"><img src="' + item.photo + '" alt="' + esc(item.name) + '的照片" /></div>'
+: '<div class="detail-photo"><div class="ph">' + (ICONS[item.cat] || "") + '<div style="font-size:13px;color:var(--ink-soft);margin-top:6px">暂无照片，可点「编辑档案」补传</div></div></div>';
+var rows =
+row("物品名称", esc(item.name) + badgeHTML(item)) +
+row("类别", esc(item.cat)) +
+row("购买价格", money(item.price)) +
+row("定级结果", lv.temp? "临时工（不占编制）": esc(lv.name) + " · 服役 " + lv.years + " 年") +
+row("入职日期", esc(item.buyDate)) +
+row("已服役", servedText(item.buyDate));
+if (item.status === "active") {
+rows += row("预计退休", rd? esc(rd) + (isOverdue(item)? ' <b style="color:var(--red-bright)">（已超期 ' + daysBetween(rd, todayStr()) + " 天）</b>": ""): "无固定期限（临时工）");
+} else {
+rows += row("退休日期", esc(item.retireDate || "")) + row("退休去向", esc(item.retireDest || ""));
+}
+if (item.note) rows += row("备注", esc(item.note));
+$("detailBody").innerHTML = photo + '<dl class="archive">' + rows + "</dl>";
+function row(k, v) { return "<dt>" + k + "</dt><dd>" + v + "</dd>";}
+
+var foot = $("detailFoot");
+if (item.status === "active") {
+foot.innerHTML =
+'<button class="btn plain" id="dEdit" style="flex:1">编辑档案</button>' +
+'<button class="btn" id="dRetire" style="flex:1">办理退休</button>' +
+'<button class="btn danger-ghost" id="dDel" style="flex:1">删除</button>';
+$("dEdit").addEventListener("click", function () { closeModal("modalDetail"); openForm(item);});
+$("dRetire").addEventListener("click", function () { closeModal("modalDetail"); openRetire(item);});
+$("dDel").addEventListener("click", function () {
+showMsg("删除档案？", "确定要删除「" + item.name + "」的档案吗？照片与记录将一并销毁，不可恢复。", "确认删除", function () {
+state.items = state.items.filter(function (i) { return i.id!== item.id;});
+save(); closeModal("modalDetail"); renderAll();
+toast("档案已删除");
+});
+});
+} else {
+foot.innerHTML =
+'<button class="btn plain" id="dDel2" style="flex:1">删除档案</button>' +
+'<button class="btn ghost" data-close style="flex:1">关闭</button>';
+$("dDel2").addEventListener("click", function () {
+showMsg("删除档案？", "确定要删除退休人员「" + item.name + "」的档案吗？不可恢复。", "确认删除", function () {
+state.items = state.items.filter(function (i) { return i.id!== item.id;});
+save(); closeModal("modalDetail"); renderAll();
+toast("档案已删除");
+});
+});
+foot.querySelector("[data-close]").addEventListener("click", function () { closeModal("modalDetail");});
+}
+openModal("modalDetail");
+}
+
+/* ---------------- 表单：新增 / 编辑 ---------------- */
+var formPhoto = null; // 当前表单照片 dataURL 或 null
+function setFormThumb() {
+$("fPhotoThumb").innerHTML = formPhoto
+? '<img src="' + formPhoto + '" alt="物品照片预览" />'
+: (ICONS[$("fCat").value] || "");
+}
+function openForm(item) {
+$("itemForm").reset();
+formPhoto = item? (item.photo || null): null;
+$("fId").value = item? item.id: "";
+$("formTitle").textContent = item? "编辑物品档案": "新物品入职登记";
+$("formSubmit").textContent = item? "保存修改": "批准入职";
+if (item) {
+$("fName").value = item.name;
+$("fCat").value = item.cat;
+$("fPrice").value = item.price;
+$("fDate").value = item.buyDate;
+$("fNote").value = item.note || "";
+} else {
+$("fDate").value = todayStr();
+}
+setFormThumb();
+updateLevelPreview();
+openModal("modalForm");
+}
+function updateLevelPreview() {
+var p = parseFloat($("fPrice").value);
+var box = $("levelPreview");
+if (isNaN(p) || p < 0) { box.classList.remove("show"); box.innerHTML = ""; return;}
+var lv = levelOf(p);
+var d = $("fDate").value;
+if (lv.temp) {
+box.innerHTML = "定级预审：<b>临时工</b>（低于 " + money(state.settings.tempPrice) + "，不占编制）· 当前临时工 " + tempCount() + " / " + state.settings.tempCap + " 件";
+} else {
+box.innerHTML = "定级预审：<b>" + esc(lv.name) + "</b> · 服役 " + lv.years + " 年" +
+(d? " · 预计退休 " + esc(addYears(d, lv.years)): "") +
+" · 「" + $("fCat").value + "」类编制 " + catCount($("fCat").value) + " / " + state.settings.quotas[$("fCat").value] + " 件";
+}
+box.classList.add("show");
+}
+["fPrice", "fDate", "fCat"].forEach(function (id) {
+$(id).addEventListener("input", updateLevelPreview);
+$(id).addEventListener("change", updateLevelPreview);
+});
+$("fCat").addEventListener("change", setFormThumb);
+
+$("fPhoto").addEventListener("change", function () {
+var file = this.files && this.files[0];
+this.value = "";
+if (!file) return;
+var reader = new FileReader();
+reader.onload = function () {
+var img = new Image();
+img.onload = function () {
+var max = 900;
+var w = img.width, h = img.height;
+var scale = Math.min(1, max / Math.max(w, h));
+var cw = Math.round(w * scale), ch = Math.round(h * scale);
+var canvas = document.createElement("canvas");
+canvas.width = cw; canvas.height = ch;
+canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
+formPhoto = canvas.toDataURL("image/jpeg", 0.82);
+setFormThumb();
+toast("照片已压缩存入档案");
+};
+img.onerror = function () { toast("这张图片读不出来，换一张试试");};
+img.src = reader.result;
+};
+reader.readAsDataURL(file);
+});
+$("fPhotoDel").addEventListener("click", function () { formPhoto = null; setFormThumb();});
+
+$("itemForm").addEventListener("submit", function (e) {
+e.preventDefault();
+var id = $("fId").value;
+var name = $("fName").value.trim();
+var cat = $("fCat").value;
+var price = parseFloat($("fPrice").value);
+var date = $("fDate").value;
+var note = $("fNote").value.trim();
+if (!name) { toast("请填写物品名称"); return;}
+if (isNaN(price) || price < 0) { toast("请填写购买价格"); return;}
+if (!date) { toast("请选择入职日期"); return;}
+var err = quotaCheck(cat, price, id || null);
+if (err) {
+showMsg("入职申请被驳回", err, "知道了", null);
+return;
+}
+if (id) {
+var it = state.items.find(function (i) { return i.id === id;});
+if (it) { it.name = name; it.cat = cat; it.price = price; it.buyDate = date; it.note = note; it.photo = formPhoto;}
+toast("档案已更新，级别按现行规定重新核定");
+} else {
+state.items.push({
+id: uid(), name: name, cat: cat, price: price, buyDate: date,
+note: note, photo: formPhoto, status: "active", retireDate: null, retireDest: null
+});
+var lv = levelOf(price);
+toast(lv.temp? "入职成功：定级为临时工": "入职成功：定级为" + lv.name);
+}
+save();
+closeModal("modalForm");
+renderAll();
+});
+$("btnAdd").addEventListener("click", function () { openForm(null);});
+
+/* ---------------- 退休 ---------------- */
+function openRetire(item) {
+$("rId").value = item.id;
+$("retireSub").textContent = "为「" + item.name + "」（" + item.cat + " · " + levelOf(item.price).name + "）办理退休，手续办结后名额立即释放。";
+$("rDate").value = todayStr();
+$("rDest").value = "扔掉";
+openModal("modalRetire");
+}
+$("retireForm").addEventListener("submit", function (e) {
+e.preventDefault();
+var id = $("rId").value;
+var it = state.items.find(function (i) { return i.id === id;});
+if (!it) return;
+it.status = "retired";
+it.retireDate = $("rDate").value || todayStr();
+it.retireDest = $("rDest").value;
+save();
+closeModal("modalRetire");
+renderAll();
+toast("「" + it.name + "」已光荣退休，名额释放");
+switchView("retired");
+});
+
+/* ---------------- 核减 ---------------- */
+function openCutPicker() {
+var opts = CATS.map(function (c) {
+return '<button class="chip" data-cut="' + c + '" style="margin:0 6px 8px 0">' + c + "（现 " + state.settings.quotas[c] + " 编）</button>";
+}).join("");
+showMsg("办理编制核减", "本轮核减 1 个编制。请点选要核减的类别（点选即生效，所选类别编制上限 −1）：", "暂不办理", null, '<div style="margin-top:10px">' + opts + "</div>");
+$("msgExtra").querySelectorAll("[data-cut]").forEach(function (b) {
+b.addEventListener("click", function () {
+var c = b.getAttribute("data-cut");
+if ((+state.settings.quotas[c] || 0) <= 0) { toast("「" + c + "」编制已为 0，无法再减"); return;}
+state.settings.quotas[c] = +state.settings.quotas[c] - 1;
+state.cutsDone += 1;
+save();
+closeModal("modalMsg");
+renderAll();
+toast("已核减：「" + c + "」编制 −1，现为 " + state.settings.quotas[c] + " 编");
+if (cutDue()) setTimeout(openCutPicker, 400); // 一次补办多轮
+});
+});
+}
+
+/* ---------------- 设置 ---------------- */
+function renderSettings() {
+var st = state.settings;
+$("quotaInputs").innerHTML = CATS.map(function (c) {
+return '<div class="field" style="margin:0"><label>' + c + '</label><input type="number" min="0" step="1" data-quota="' + c + '" value="' + st.quotas[c] + '" aria-label="' + c + '编制上限" /></div>';
+}).join("");
+$("setTempCap").value = st.tempCap;
+$("setTempPrice").value = st.tempPrice;
+$("setCycle").value = st.cycleYears;
+$("tierInputs").innerHTML = st.tiers.map(function (t, i) {
+return '<div class="tier-row">' +
+'<input type="text" data-tier="' + i + '" data-k="name" value="' + esc(t.name) + '" maxlength="10" aria-label="第' + (i + 1) + '档级别名称" />' +
+'<input type="number" min="0" step="1" data-tier="' + i + '" data-k="min" value="' + t.min + '" aria-label="第' + (i + 1) + '档起始价格" />' +
+'<input type="number" min="1" step="1" data-tier="' + i + '" data-k="years" value="' + t.years + '" aria-label="第' + (i + 1) + '档服役年限" /></div>';
+}).join("");
+}
+$("btnSaveSettings").addEventListener("click", function () {
+var st = state.settings;
+document.querySelectorAll("[data-quota]").forEach(function (inp) {
+var v = parseInt(inp.value, 10);
+st.quotas[inp.getAttribute("data-quota")] = isNaN(v) || v < 0? 0: v;
+});
+var tc = parseInt($("setTempCap").value, 10);
+st.tempCap = isNaN(tc) || tc < 0? 0: tc;
+var tp = parseFloat($("setTempPrice").value);
+st.tempPrice = isNaN(tp) || tp < 0? 500: tp;
+var cy = parseInt($("setCycle").value, 10);
+st.cycleYears = isNaN(cy) || cy < 1? 2: cy;
+var tiers = [];
+for (var i = 0; i < st.tiers.length; i++) {
+var name = document.querySelector('[data-tier="' + i + '"][data-k="name"]').value.trim() || ("级别" + (i + 1));
+var min = parseFloat(document.querySelector('[data-tier="' + i + '"][data-k="min"]').value);
+var years = parseInt(document.querySelector('[data-tier="' + i + '"][data-k="years"]').value, 10);
+tiers.push({ name: name, min: isNaN(min)? 0: min, years: isNaN(years) || years < 1? 1: years});
+}
+tiers.sort(function (a, b) { return a.min - b.min;});
+st.tiers = tiers;
+save();
+renderSettings();
+renderAll();
+toast("设置已保存，全局按新规重新核定");
+});
+$("btnResetSettings").addEventListener("click", function () {
+showMsg("恢复默认设置？", "编制上限、临时工规则、级别与核减周期将恢复为局颁标准。物品台账不受影响。", "恢复默认", function () {
+state.settings = defaultSettings();
+save(); renderSettings(); renderAll();
+toast("已恢复默认设置");
+});
+});
+
+/* ---------------- 示例数据 / 清空 ---------------- */
+function sampleItems() {
+function it(name, cat, price, buy, note, extra) {
+var o = { id: uid() + Math.random().toString(36).slice(2, 5), name: name, cat: cat, price: price, buyDate: buy, note: note || "", photo: null, status: "active", retireDate: null, retireDest: null};
+if (extra) for (var k in extra) o[k] = extra[k];
+return o;
+}
+return [
+it("藏青羊毛大衣", "衣服", 3200, "2023-11-05", "双面呢，冬日主力"),
+it("黑色羽绒服", "衣服", 1599, "2024-12-20", "充绒量 180g"),
+it("牛仔外套", "衣服", 699, "2020-03-15", "已穿多季，袖口磨白"),
+it("条纹衬衫", "衣服", 459, "2025-03-10", ""),
+it("白色基础T恤", "衣服", 129, "2025-06-01", "临时工代表，便宜好穿"),
+it("白色板鞋", "鞋", 599, "2024-05-18", ""),
+it("切尔西皮靴", "鞋", 1899, "2022-03-08", "真皮，秋冬通勤"),
+it("跑步鞋", "鞋", 899, "2025-02-14", "夜跑反光款"),
+it("双肩电脑包", "包", 1299, "2023-09-01", "可装 16 寸笔记本"),
+it("帆布托特包", "包", 268, "2025-08-22", "买菜遛弯两相宜"),
+it("925银项链", "首饰", 799, "2024-07-07", ""),
+it("机械手表", "首饰", 6800, "2022-06-18", "全局最高级别，自动上链"),
+it("旧帆布鞋", "鞋", 359, "2019-05-20", "鞋底已磨平", { status: "retired", retireDate: "2024-04-01", retireDest: "二手卖掉"})
+];
+}
+$("btnSample").addEventListener("click", function () {
+var doLoad = function () {
+state.items = sampleItems();
+save(); renderAll();
+toast("示例数据已载入：13 件（含 1 件已退休、1 件应退未退）");
+};
+if (state.items.length) {
+showMsg("载入示例数据？", "当前台账已有 " + state.items.length + " 件物品，载入示例将覆盖现有全部记录（含照片）。确定继续？", "覆盖并载入", doLoad);
+} else doLoad();
+});
+$("btnWipe").addEventListener("click", function () {
+showMsg("清空全部数据？", "将删除全部物品档案、照片与本局设置，核减计时重新起算。此操作不可恢复。", "确认清空", function () {
+state = newState();
+save(); renderSettings(); renderAll();
+toast("已清空，全局重新挂牌");
+});
+});
+
+/* ---------------- 视图切换 ---------------- */
+function switchView(name) {
+document.querySelectorAll("nav.tabs button").forEach(function (b) {
+b.classList.toggle("active", b.getAttribute("data-view") === name);
+});
+document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active");});
+$("view-" + name).classList.add("active");
+if (name === "dash") renderDash();
+if (name === "ledger") renderLedger();
+if (name === "retired") renderRetired();
+if (name === "settings") renderSettings();
+window.scrollTo({ top: 0});
+}
+document.querySelectorAll("nav.tabs button").forEach(function (b) {
+b.addEventListener("click", function () { switchView(b.getAttribute("data-view"));});
+});
+
+function renderAll() { renderDash(); renderLedger(); renderRetired();}
+
+/* ---------------- 启动 ---------------- */
+load();
+renderSettings();
+renderAll();
+if (cutDue()) {
+setTimeout(function () {
+showMsg("", "自本局挂牌之日（" + state.firstVisit + "）起已满一个核减周期，本轮应核减 1 个编制。\n请到总览页「编制核减安排」处办理，或现在就办。", "现在办理", function () { openCutPicker();});
+}, 600);
+}
+})();
+</script>
+</body>
+</html>
