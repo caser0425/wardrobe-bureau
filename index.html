@@ -23,6 +23,7 @@
         --gold: #a97e2f;
         --ok: #3d7a4a;
         --warn-bg: #fbeae7;
+        --idle-bg: #fbf0d2;
         --shadow: 0 1px 3px rgba(60, 45, 20, .10), 0 6px 18px rgba(60, 45, 20, .06);
         --radius: 10px;
         --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
@@ -42,6 +43,7 @@
           --gold: #c9a24d;
           --ok: #7cb98a;
           --warn-bg: #40231e;
+          --idle-bg: #3d3418;
           --shadow: 0 1px 3px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
         }
       }
@@ -97,6 +99,20 @@
         .seal span { padding-top: 10px; }
         .doc-head .org { padding: 0 56px; letter-spacing: .1em; font-size: 29px; }
       }
+
+      /* ---------- 小印章（落款区用） ---------- */
+      .seal-mini {
+        width: 40px; height: 40px; flex: 0 0 40px; position: relative;
+        border: 2px solid var(--red-bright); border-radius: 50%;
+        color: var(--red-bright); opacity: .85;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        font-family: var(--serif); font-weight: 700; font-size: 8px; line-height: 1.3;
+        transform: rotate(10deg); pointer-events: none;
+      }
+      .seal-mini::before {
+        content: "★"; position: absolute; font-size: 9px; top: 3px; left: 50%; transform: translateX(-50%);
+      }
+      .seal-mini span { padding-top: 9px; letter-spacing: .06em; }
 
       /* ---------- 导航 ---------- */
       nav.tabs {
@@ -282,16 +298,111 @@
       }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-      footer.colophon { margin-top: 40px; text-align: center; font-size: 12.5px; color: var(--ink-soft); line-height: 1.9; }
+      /* ---------- 公文落款 ---------- */
+      footer.signoff { margin-top: 30px; text-align: center; }
+      footer.signoff .so-name { font-family: var(--serif); font-weight: 700; font-size: 14.5px; letter-spacing: .16em; margin: 0; }
+      footer.signoff .seal-mini { width: 54px; height: 54px; margin: 9px auto 0; font-size: 9.5px; }
+      footer.signoff .seal-mini::before { font-size: 11px; top: 5px; }
+      footer.signoff .seal-mini span { padding-top: 12px; }
+      footer.signoff .so-slogan { font-size: 13.5px; font-weight: 700; color: var(--red-deep); letter-spacing: .12em; margin: 9px 0 0; }
+      footer.signoff .so-note { font-size: 12px; color: var(--ink-soft); margin: 5px 0 0; }
       .view { display: none; }
       .view.active { display: block; }
       .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
       .toolbar h2.sec { margin: 10px 0; flex: 1; min-width: 160px; }
+
+      /* ---------- 自定义分类 ---------- */
+      .cat-head, .cat-row, .cat-add { display: grid; grid-template-columns: 1fr .55fr auto; gap: 8px; align-items: center; }
+      .cat-head { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 5px; }
+      .cat-row { margin-bottom: 8px; }
+      .cat-row input, .cat-add input {
+        width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+        color: var(--ink); padding: 8px 10px; font-size: 14.5px; min-height: 42px; font-family: inherit;
+      }
+      .cat-add { margin-top: 6px; }
+
+      /* ---------- 出勤打卡 ---------- */
+      .att-row {
+        display: flex; align-items: center; gap: 12px; background: var(--card);
+        border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 10px 12px; box-shadow: var(--shadow); margin-bottom: 10px;
+      }
+      .att-row.on { border-color: var(--ok); }
+      .att-row .thumb { width: 52px; height: 52px; flex: 0 0 52px; }
+      .att-row .thumb svg { width: 30px; height: 30px; }
+      .att-row .info { flex: 1; min-width: 0; }
+      .att-name { font-family: var(--serif); font-weight: 900; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .att-meta { font-size: 12.8px; color: var(--ink-soft); }
+      .att-hist-row { display: flex; gap: 4px 12px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+      .att-hist-row:last-child { border-bottom: none; }
+      .att-hist-row .names { color: var(--ink-soft); }
+
+      /* ---------- 出勤：日期 / 搜索 / 月历 / 统计 ---------- */
+      .att-datebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .att-datebar label { font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+      .att-datebar input[type="date"] {
+        border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+        color: var(--ink); padding: 7px 10px; font-size: 15px; font-family: inherit; min-height: 42px;
+      }
+      .att-tools { margin-bottom: 10px; }
+      .att-tools input[type="search"] {
+        width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+        color: var(--ink); padding: 9px 12px; font-size: 15px; font-family: inherit; min-height: 44px;
+      }
+      .chip.on { border-color: var(--ok); color: var(--ok); font-weight: 700; }
+      .badge.idle { border-color: var(--gold); color: var(--gold); }
+      .notice.idle { border-color: var(--gold); background: var(--idle-bg); }
+      .notice.idle b { color: var(--gold); }
+      .overdue-list .days.idle { color: var(--gold); }
+      .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+      .cal-head b { font-family: var(--serif); font-size: 16.5px; }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .cal-dows { text-align: center; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 2px; }
+      .cal-dows span { padding: 2px 0; }
+      .cal-cell {
+        position: relative; min-height: 42px; display: flex; align-items: center; justify-content: center;
+        border-radius: 8px; border: 1px solid transparent; background: transparent;
+        color: var(--ink); font-size: 14.5px; font-family: inherit; padding: 0;
+      }
+      button.cal-cell:hover { border-color: var(--red); }
+      .cal-cell.has { background: var(--paper-2); border-color: var(--line); font-weight: 700; }
+      .cal-cell .dot {
+        position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+        width: 5px; height: 5px; border-radius: 50%; background: var(--ok); font-style: normal;
+      }
+      .cal-cell.today { border-color: var(--red); }
+      .cal-cell.sel { background: var(--red); border-color: var(--red); color: #fff; }
+      .cal-cell.sel .dot { background: #fff; }
+      .cal-cell.future { color: var(--ink-soft); opacity: .45; }
+      .cal-cell.blank { visibility: hidden; }
+      @media (prefers-color-scheme: dark) { .cal-cell.sel { color: #1d1a16; } .cal-cell.sel .dot { background: #1d1a16; } }
+      .att-stat-line { display: flex; gap: 8px 26px; flex-wrap: wrap; font-size: 15px; }
+      .att-stat-line b { color: var(--red-deep); font-family: var(--serif); font-size: 19px; }
+      .cost-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 20px; }
+      .cost-cols h4 { font-family: var(--serif); font-size: 15.5px; margin: 12px 0 6px; }
+      .cost-list { margin: 0; padding-left: 22px; font-size: 14px; }
+      .cost-list li { margin-bottom: 5px; }
+      .cost-list .c { color: var(--ink-soft); font-size: 13px; }
+
+      /* ---------- 证件照相框 ---------- */
+      .idphoto { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow); background: #e8f1f8; }
+      .idphoto-frame { padding: 16px 14px 12px; display: flex; justify-content: center; background: linear-gradient(180deg, #cfe2f1, #e8f1f8); }
+      .idphoto-frame img { max-height: 280px; max-width: 100%; object-fit: contain; display: block; border: 3px solid #fff; background: #fff; box-shadow: 0 1px 5px rgba(40, 70, 100, .3); }
+      .idphoto-bar {
+        background: #fffdf8; border-top: 1px solid var(--line); padding: 8px 14px;
+        display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap;
+        font-family: var(--serif); font-weight: 700; font-size: 14px; color: #2b2620;
+      }
+      @media (prefers-color-scheme: dark) {
+        .idphoto { background: #22303c; }
+        .idphoto-frame { background: linear-gradient(180deg, #2b415a, #22303c); }
+        .idphoto-bar { background: var(--card); color: var(--ink); }
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <header class="doc-head">
+      <header class="doc-head" id="docHeadFull">
         <p class="org">衣物编制管理局<small>衣 编 局</small></p>
         <div class="seal"><span>衣物编制<br />管理局印</span></div>
         <div class="doc-meta">
@@ -306,6 +417,7 @@
       <nav class="tabs" role="tablist">
         <button data-view="dash" class="active" role="tab">总览</button>
         <button data-view="ledger" role="tab">在职台账</button>
+        <button data-view="attendance" role="tab">出勤打卡</button>
         <button data-view="retired" role="tab">退休名册</button>
         <button data-view="settings" role="tab">设置</button>
       </nav>
@@ -315,16 +427,22 @@
         <div id="cutBanner"></div>
         <div class="stats" id="statCards"></div>
 
-        <h2 class="sec"><span class="no">一、</span>编制使用情况</h2>
+        <h2 class="sec"><span class="no">一、</span>今日出勤</h2>
+        <div class="card" id="todayAttCard"></div>
+
+        <h2 class="sec"><span class="no">二、</span>编制使用情况</h2>
         <div class="card" id="quotaCard"></div>
 
-        <h2 class="sec"><span class="no">二、</span>编制核减安排</h2>
+        <h2 class="sec"><span class="no">三、</span>编制核减安排</h2>
         <div class="card" id="cutCard"></div>
 
-        <h2 class="sec"><span class="no">三、</span>应退未退人员名单</h2>
+        <h2 class="sec"><span class="no">四、</span>应退未退人员名单</h2>
         <div id="overdueCard"></div>
 
-        <h2 class="sec"><span class="no">四、</span>数据管理</h2>
+        <h2 class="sec"><span class="no">五、</span>闲置预警</h2>
+        <div id="idleCard"></div>
+
+        <h2 class="sec"><span class="no">六、</span>数据管理</h2>
         <div class="card">
           <p style="margin:0 0 4px">台账初始为空。想先看看全局怎么运转，可载入 13 件示例物品（含 1 件已退休、1 件应退未退）练手；正式使用前清空即可。</p>
           <div class="btn-row">
@@ -356,13 +474,38 @@
         <div id="retiredEmpty"></div>
       </section>
 
+      <!-- ============ 出勤打卡 ============ -->
+      <section id="view-attendance" class="view">
+        <div class="toolbar">
+          <h2 class="sec"><span class="no">§</span>每日出勤打卡</h2>
+        </div>
+        <p style="color:var(--ink-soft);font-size:14px;margin:4px 0 14px">穿了 / 用了哪件，点一下记出勤；点错了再点一下取消。切换上方日期可为过去某天补打卡（不能选未来日期）。出勤次数会用来算每件物品的「单次成本」，在物品档案里能看到。</p>
+        <div id="attDateBar"></div>
+        <div class="att-tools"><input type="search" id="attSearch" placeholder="搜索物品名称…" aria-label="搜索物品名称" /></div>
+        <div class="chips" id="attChips"></div>
+        <div id="attList"></div>
+        <div id="attIdle"></div>
+        <h2 class="sec"><span class="no">§</span>出勤月历</h2>
+        <div id="attCalendar"></div>
+        <div id="attDayDetail"></div>
+        <h2 class="sec"><span class="no">§</span>出勤统计</h2>
+        <div id="attStats"></div>
+      </section>
+
       <!-- ============ 设置 ============ -->
       <section id="view-settings" class="view">
         <h2 class="sec"><span class="no">§</span>编制与级别设置</h2>
         <div class="card">
           <div class="field">
-            <label>各类编制上限（件）</label>
-            <div class="set-grid" id="quotaInputs"></div>
+            <label>分类与编制（分类可自己设定）</label>
+            <div class="cat-head"><span>分类名称</span><span>编制数（件）</span><span>操作</span></div>
+            <div id="catRows"></div>
+            <div class="cat-add">
+              <input type="text" id="newCatName" placeholder="新分类名，如：外套" maxlength="10" aria-label="新分类名称" />
+              <input type="number" id="newCatQuota" min="0" step="1" placeholder="编制数" aria-label="新分类编制数" />
+              <button type="button" class="btn ghost small" id="btnAddCat">新增分类</button>
+            </div>
+            <div class="hint">改名、改编制数后点下方「保存设置」生效（改名会把该分类下物品一并改过去）；新增、删除分类立即生效。分类下还有在职物品时不能删除，请先把物品改到其他分类或办理退休。</div>
           </div>
           <div class="set-grid">
             <div class="field">
@@ -392,9 +535,11 @@
         </div>
       </section>
 
-      <footer class="colophon">
-        衣物编制管理局 · 内部文件 请勿外传（其实随便传）<br />
-        本局宗旨：退休一个，才能进一个；两年核减，减负前行。
+      <footer class="signoff">
+        <p class="so-name">衣物编制管理局 · 公开试用版</p>
+        <div class="seal-mini" aria-hidden="true"><span>衣物编制<br />管理局印</span></div>
+        <p class="so-slogan">退休一个，才能进一个</p>
+        <p class="so-note">内部文件，请勿外传（其实随便传）· 两年核减，减负前行</p>
       </footer>
     </div>
 
@@ -424,12 +569,7 @@
           <div class="set-grid">
             <div class="field">
               <label>类别 <span class="req">*</span></label>
-              <select id="fCat">
-                <option value="衣服">衣服</option>
-                <option value="鞋">鞋</option>
-                <option value="包">包</option>
-                <option value="首饰">首饰</option>
-              </select>
+              <select id="fCat"></select>
             </div>
             <div class="field">
               <label>购买价格（元）<span class="req">*</span></label>
@@ -519,9 +659,11 @@ var ICONS = {
 "包": '<svg viewBox="0 0 48 48"><path d="M12 18 L36 18 L38 40 L10 40 Z"/><path d="M18 18 L18 14 C18 9 30 9 30 14 L30 18"/><path d="M18 26 L30 26"/></svg>',
 "首饰": '<svg viewBox="0 0 48 48"><circle cx="24" cy="17" r="8"/><path d="M24 25 L17 38 L24 33 L31 38 Z"/></svg>'
 };
+var ICON_GENERIC = '<svg viewBox="0 0 48 48"><path d="M10 10 L26 10 L38 22 L22 38 L10 26 Z"/><circle cx="18" cy="18" r="3"/></svg>';
 
 function defaultSettings() {
 return {
+cats: CATS.slice(),
 quotas: { "衣服": 30, "鞋": 10, "包": 8, "首饰": 12},
 tempCap: 20,
 tempPrice: 500,
@@ -539,6 +681,7 @@ var d = new Date();
 return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 }
 function pad(n) { return (n < 10? "0": "") + n;}
+function pad3(n) { return ("00" + n).slice(-3);}
 function parseDate(s) {
 if (!s) return null;
 var p = s.split("-");
@@ -584,15 +727,33 @@ return {
 firstVisit: todayStr(),
 cutsDone: 0,
 settings: s,
-items: []
+items: [],
+attendance: {}
 };
 }
+/* 老数据迁移：补齐后加的字段（自定义分类、出勤），老台账原样沿用 */
+function normalizeState() {
+var st = state.settings;
+if (!st.quotas) st.quotas = {};
+if (!Array.isArray(st.cats) || !st.cats.length) {
+var cs = CATS.filter(function (c) { return st.quotas[c] != null;});
+Object.keys(st.quotas).forEach(function (k) { if (cs.indexOf(k) < 0) cs.push(k);});
+st.cats = cs.length? cs: CATS.slice();
+}
+st.cats.forEach(function (c) { if (st.quotas[c] == null) st.quotas[c] = 0;});
+if (!state.attendance || typeof state.attendance !== "object") state.attendance = {};
+}
+function getCats() {
+var c = state && state.settings && state.settings.cats;
+return (c && c.length)? c: CATS.slice();
+}
+function findItem(id) { return state.items.find(function (i) { return i.id === id;});}
 function load() {
 try {
 var raw = localStorage.getItem(KEY);
 if (raw) {
 var parsed = JSON.parse(raw);
-if (parsed && parsed.settings && parsed.items) { state = parsed; return;}
+if (parsed && parsed.settings && parsed.items) { state = parsed; normalizeState(); return;}
 }
 } catch (e) { /* 损坏则重建 */}
 state = newState();
@@ -673,6 +834,13 @@ item.photo = url || null; // 降级：旧方式
 function removePhoto(id) {
 delete photoCache[id];
 if (idbOK) idbDel(id);
+// 档案删除时，其出勤记录一并清除
+if (state && state.attendance) {
+Object.keys(state.attendance).forEach(function (d) {
+var arr = state.attendance[d].filter(function (x) { return x !== id;});
+if (arr.length) state.attendance[d] = arr; else delete state.attendance[d];
+});
+}
 }
 function clearAllPhotos() {
 photoCache = {};
@@ -752,8 +920,58 @@ return activeItems().filter(function (i) { return levelOf(i.price).temp;}).lengt
 }
 function totalQuota() {
 var q = state.settings.quotas, t = 0;
-CATS.forEach(function (c) { t += +q[c] || 0;});
+getCats().forEach(function (c) { t += +q[c] || 0;});
 return t;
+}
+/* ---------------- 出勤 ---------------- */
+function attCount(id) {
+var n = 0;
+Object.keys(state.attendance).forEach(function (d) {
+if (state.attendance[d].indexOf(id) >= 0) n++;
+});
+return n;
+}
+function toggleAttendanceOn(dateStr, id) {
+var arr = state.attendance[dateStr] || (state.attendance[dateStr] = []);
+var i = arr.indexOf(id);
+if (i >= 0) arr.splice(i, 1); else arr.push(id);
+if (!arr.length) delete state.attendance[dateStr];
+save();
+}
+function lastAttDate(id) {
+var best = null;
+Object.keys(state.attendance).forEach(function (d) {
+if (state.attendance[d].indexOf(id) >= 0 && (!best || d > best)) best = d;
+});
+return best;
+}
+/* 闲置预警：在编物品连续 30 天未出勤（从未出勤的按入职日期起算） */
+function idleItems() {
+var t = todayStr();
+var out = [];
+activeItems().forEach(function (it) {
+var last = lastAttDate(it.id);
+var days = daysBetween(last || it.buyDate, t);
+if (days >= 30) out.push({ item: it, last: last, days: days});
+});
+out.sort(function (a, b) { return b.days - a.days;});
+return out;
+}
+function attDayList() {
+return Object.keys(state.attendance).filter(function (d) { return state.attendance[d].length;});
+}
+function monthAttDays() {
+var ym = todayStr().slice(0, 7);
+return attDayList().filter(function (d) { return d.slice(0, 7) === ym;}).length;
+}
+function attStreak() {
+var set = {};
+attDayList().forEach(function (d) { set[d] = 1;});
+var d = parseDate(todayStr());
+if (!set[fmtDate(d)]) d.setDate(d.getDate() - 1); // 今天还没打卡时，连续天数从昨天起算
+var n = 0;
+while (set[fmtDate(d)]) { n++; d.setDate(d.getDate() - 1);}
+return n;
 }
 // 校验新增/修改后是否超编；excludeId 为编辑时排除自身
 function quotaCheck(cat, price, excludeId) {
@@ -818,7 +1036,7 @@ $("msgCancel").addEventListener("click", function () { closeModal("modalMsg"); m
 function thumbHTML(item, cls) {
 var p = photoOf(item);
 if (p) return '<div class="' + (cls || "thumb") + '"><img src="' + p + '" alt="' + esc(item.name) + '的照片" /></div>';
-return '<div class="' + (cls || "thumb") + '">' + (ICONS[item.cat] || ICONS["衣服"]) + "</div>";
+return '<div class="' + (cls || "thumb") + '">' + (ICONS[item.cat] || ICON_GENERIC) + "</div>";
 }
 function badgeHTML(item) {
 var lv = levelOf(item.price);
@@ -854,7 +1072,7 @@ return '<div class="stat' + (alert? " alert": "") + '"><div class="num">' + n + 
 
 // 编制进度
 var qh = "";
-CATS.forEach(function (c) {
+getCats().forEach(function (c) {
 var used = catCount(c), cap = +state.settings.quotas[c] || 0;
 var pct = cap > 0? Math.min(100, Math.round(used / cap * 100)): 100;
 qh += '<div class="quota-row"><div class="qr-head"><b>' + c + '</b><span>' +
@@ -898,13 +1116,52 @@ oh += "<li><span><b>" + esc(i.name) + "</b>（" + esc(i.cat) + " · " + esc(leve
 oh += "</ul><p style=\"margin:10px 0 0;font-size:13px;color:var(--ink-soft)\">请到「在职台账」点开档案，为其办理退休手续。</p></div>";
 $("overdueCard").innerHTML = oh;
 }
+
+// 今日出勤快捷区：常用物品一排，点一下直接打卡 / 取消
+var tNow = todayStr();
+var todayArr = state.attendance[tNow] || [];
+var doneToday = todayArr.filter(function (id) { var it = findItem(id); return it && it.status === "active";}).length;
+if (!act.length) {
+$("todayAttCard").innerHTML = '<p style="margin:0">暂无在职物品。先到「在职台账」办理一件物品入职，再来打卡。</p>';
+} else {
+var quick = act.slice().sort(function (a, b) {
+var ca = attCount(a.id), cb = attCount(b.id);
+if (ca!== cb) return cb - ca;
+return a.buyDate < b.buyDate? -1: 1;
+}).slice(0, 8);
+$("todayAttCard").innerHTML =
+'<p style="margin:0">今日已出勤 <b style="color:var(--red)">' + doneToday + '</b> 件 / 在编 ' + act.length + ' 件。点下方物品即可快速打卡 / 取消；补打卡与完整名单请进打卡页。</p>' +
+'<div class="chips" style="margin:10px 0 0">' + quick.map(function (item) {
+var on = todayArr.indexOf(item.id) >= 0;
+return '<button class="chip' + (on? " on": "") + '" data-quick="' + item.id + '">' + (on? "✓ ": "") + esc(item.name) + "</button>";
+}).join("") + '<button class="chip" id="quickGoAtt">去打卡页 →</button></div>';
+$("todayAttCard").querySelectorAll("[data-quick]").forEach(function (b) {
+b.addEventListener("click", function () { toggleAttendanceOn(todayStr(), b.getAttribute("data-quick")); renderDash();});
+});
+$("quickGoAtt").addEventListener("click", function () { switchView("attendance");});
+}
+
+// 闲置预警（与应退未退并列）
+var idle = idleItems();
+if (!idle.length) {
+$("idleCard").innerHTML = '<div class="card"><p style="margin:0">暂无。在编物品近 30 天内都有出勤，衣柜运转良好。</p></div>';
+} else {
+var ih = '<div class="card"><ul class="overdue-list">';
+idle.forEach(function (x) {
+ih += "<li><span><b>" + esc(x.item.name) + "</b>（" + esc(x.item.cat) + "）</span>" +
+'<span class="days idle">' + (x.last? "已 " + x.days + " 天未出勤": "从未出勤 · 入职 " + x.days + " 天") + "</span></li>";
+});
+ih += '</ul><p style="margin:10px 0 0;font-size:13px;color:var(--ink-soft)">长期闲置的物品，可考虑提前办理退休，释放编制。</p></div>';
+$("idleCard").innerHTML = ih;
+}
 renderStorageInfo();
 }
 
 /* ---------------- 渲染：台账 ---------------- */
 var filter = "全部";
 function renderChips() {
-var opts = ["全部", "衣服", "鞋", "包", "首饰", "临时工"];
+var opts = ["全部"].concat(getCats(), ["临时工"]);
+if (opts.indexOf(filter) < 0) filter = "全部";
 $("filterChips").innerHTML = opts.map(function (o) {
 return '<button class="chip' + (filter === o? " active": "") + '" data-f="' + o + '">' + o + "</button>";
 }).join("");
@@ -961,6 +1218,164 @@ el.addEventListener("click", function () { openDetail(el.getAttribute("data-id")
 });
 }
 
+/* ---------------- 渲染：出勤打卡 ---------------- */
+var attDate = null;   // 当前打卡日期，可切到过去某天补打卡；不可为未来
+var attQuery = "";
+var attCat = "全部";
+var calMonth = null;  // 月历显示月份 "YYYY-MM"
+function renderAttendance() {
+var t = todayStr();
+if (!attDate || attDate > t) attDate = t;
+if (!calMonth) calMonth = attDate.slice(0, 7);
+var act = activeItems();
+var dayArr = state.attendance[attDate] || [];
+var doneN = dayArr.filter(function (id) { var it = findItem(id); return it && it.status === "active";}).length;
+var isToday = attDate === t;
+var wk = "日一二三四五六".charAt(parseDate(attDate).getDay());
+$("attDateBar").innerHTML = '<div class="notice neutral">' +
+'<div class="att-datebar"><label>打卡日期<input type="date" id="attDatePick" value="' + attDate + '" max="' + t + '" /></label>' +
+(isToday? "": '<button type="button" class="btn ghost small" id="attBackToday">回到今天</button>') + "</div>" +
+'<div style="margin-top:7px">' + (isToday? "今天": esc(attDate) + "（周" + wk + "）") + '：已出勤 <b>' + doneN + "</b> 件 / 在编 " + act.length + " 件" + (isToday? "": "，正在为这天补打卡") + "</div></div>";
+$("attDatePick").addEventListener("change", function () {
+var v = this.value;
+if (!v) { this.value = attDate; return;}
+if (v > todayStr()) { toast("不能选未来日期"); this.value = attDate; return;}
+attDate = v; calMonth = v.slice(0, 7);
+renderAttendance();
+});
+var back = $("attBackToday");
+if (back) back.addEventListener("click", function () { attDate = todayStr(); calMonth = attDate.slice(0, 7); renderAttendance();});
+renderAttChips();
+renderAttList();
+renderAttIdle();
+renderAttCalendar();
+renderAttDayDetail();
+renderAttStats();
+}
+function renderAttChips() {
+var opts = ["全部"].concat(getCats());
+if (opts.indexOf(attCat) < 0) attCat = "全部";
+$("attChips").innerHTML = opts.map(function (o) {
+return '<button class="chip' + (attCat === o? " active": "") + '" data-acat="' + esc(o) + '">' + esc(o) + "</button>";
+}).join("");
+$("attChips").querySelectorAll("[data-acat]").forEach(function (ch) {
+ch.addEventListener("click", function () { attCat = ch.getAttribute("data-acat"); renderAttChips(); renderAttList();});
+});
+}
+function renderAttList() {
+var act = activeItems();
+if (!act.length) {
+$("attList").innerHTML = '<div class="empty"><div class="big">暂无在职物品</div>先到「在职台账」办理一件物品入职，再来打卡。</div>';
+return;
+}
+var dayArr = state.attendance[attDate] || [];
+var idleIds = {};
+idleItems().forEach(function (x) { idleIds[x.item.id] = x.days;});
+var q = attQuery.trim();
+var list = act.filter(function (i) {
+if (attCat!== "全部" && i.cat!== attCat) return false;
+if (q && i.name.indexOf(q) < 0) return false;
+return true;
+});
+list.sort(function (a, b) {
+var oa = dayArr.indexOf(a.id) >= 0? 0: 1, ob = dayArr.indexOf(b.id) >= 0? 0: 1;
+if (oa!== ob) return oa - ob;
+var ca = attCount(a.id), cb = attCount(b.id);
+if (ca!== cb) return cb - ca;
+return a.buyDate < b.buyDate? -1: 1;
+});
+if (!list.length) {
+$("attList").innerHTML = '<div class="empty"><div class="big">没有符合条件的物品</div>换个关键词或分类筛选看看。</div>';
+return;
+}
+$("attList").innerHTML = list.map(function (item) {
+var on = dayArr.indexOf(item.id) >= 0;
+return '<div class="att-row' + (on? " on": "") + '">' + thumbHTML(item) +
+'<div class="info"><div class="att-name">' + esc(item.name) + badgeHTML(item) + (idleIds[item.id] != null &&!on? '<span class="badge idle">闲置预警</span>': "") + '</div>' +
+'<div class="att-meta">' + esc(item.cat) + ' · 累计出勤 ' + attCount(item.id) + ' 次</div></div>' +
+'<button type="button" class="btn small' + (on? "": " ghost") + '" data-att="' + item.id + '">' + (on? "✓ 已出勤": "记出勤") + "</button></div>";
+}).join("");
+$("attList").querySelectorAll("[data-att]").forEach(function (b) {
+b.addEventListener("click", function () {
+toggleAttendanceOn(attDate, b.getAttribute("data-att"));
+renderAttendance();
+});
+});
+}
+function renderAttIdle() {
+var idle = idleItems();
+if (!idle.length) { $("attIdle").innerHTML = ""; return;}
+$("attIdle").innerHTML = '<div class="notice idle" style="margin-top:12px"><b>闲置预警：</b>以下在编物品已连续 30 天以上未出勤——<br>' +
+idle.map(function (x) {
+return "「" + esc(x.item.name) + "」" + (x.last? "已 " + x.days + " 天未出勤": "从未出勤（入职 " + x.days + " 天）");
+}).join("；") + "</div>";
+}
+function shiftMonth(ym, delta) {
+var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + delta, 1);
+return d.getFullYear() + "-" + pad(d.getMonth() + 1);
+}
+function renderAttCalendar() {
+var t = todayStr();
+var y = +calMonth.slice(0, 4), mo = +calMonth.slice(5, 7);
+var firstDow = (new Date(y, mo - 1, 1).getDay() + 6) % 7; // 周一起始
+var dim = new Date(y, mo, 0).getDate();
+var canNext = calMonth < t.slice(0, 7);
+var h = '<div class="card"><div class="cal-head">' +
+'<button type="button" class="btn plain small" id="calPrev">‹ 上月</button>' +
+"<b>" + y + " 年 " + mo + " 月</b>" +
+'<button type="button" class="btn plain small" id="calNext"' + (canNext? "": " disabled") + ">下月 ›</button></div>" +
+'<div class="cal-grid cal-dows"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="cal-grid">';
+for (var i = 0; i < firstDow; i++) h += '<span class="cal-cell blank"></span>';
+for (var d = 1; d <= dim; d++) {
+var ds = y + "-" + pad(mo) + "-" + pad(d);
+var has = !!(state.attendance[ds] && state.attendance[ds].length);
+if (ds > t) h += '<span class="cal-cell future">' + d + "</span>";
+else h += '<button type="button" class="cal-cell' + (has? " has": "") + (ds === attDate? " sel": "") + (ds === t? " today": "") + '" data-calday="' + ds + '">' + d + (has? '<i class="dot"></i>': "") + "</button>";
+}
+h += "</div></div>";
+$("attCalendar").innerHTML = h;
+$("calPrev").addEventListener("click", function () { calMonth = shiftMonth(calMonth, -1); renderAttCalendar();});
+var nx = $("calNext");
+if (nx) nx.addEventListener("click", function () {
+if (calMonth < todayStr().slice(0, 7)) { calMonth = shiftMonth(calMonth, 1); renderAttCalendar();}
+});
+$("attCalendar").querySelectorAll("[data-calday]").forEach(function (b) {
+b.addEventListener("click", function () { attDate = b.getAttribute("data-calday"); renderAttendance();});
+});
+}
+function renderAttDayDetail() {
+var d = attDate, t = todayStr();
+var ids = state.attendance[d] || [];
+var names = ids.map(function (id) { var it = findItem(id); return it? esc(it.name): null;}).filter(Boolean);
+$("attDayDetail").innerHTML = '<div class="card" style="margin-top:12px"><div class="att-hist-row"><b>' + d + (d === t? "（今天）": "") + '</b><span class="names">' +
+(names.length? names.join("、") + " · 共 " + names.length + " 件": "当天暂无出勤记录，可在上方列表为这天补打卡") + "</span></div></div>";
+}
+function renderAttStats() {
+var ranked = [];
+state.items.forEach(function (it) {
+var n = attCount(it.id);
+if (n > 0) ranked.push({ item: it, n: n, cost: it.price / n});
+});
+var h = '<div class="card"><div class="att-stat-line">' +
+"<span>本月出勤天数 <b>" + monthAttDays() + "</b> 天</span>" +
+"<span>当前连续打卡 <b>" + attStreak() + "</b> 天</span></div>";
+if (!ranked.length) {
+h += '<p style="margin:8px 0 0;color:var(--ink-soft)">还没有出勤记录，打卡后这里会生成单次成本榜（价格 ÷ 出勤次数）。</p>';
+} else {
+var cheap = ranked.slice().sort(function (a, b) { return a.cost - b.cost;}).slice(0, 3);
+var pricey = ranked.slice().sort(function (a, b) { return b.cost - a.cost;}).slice(0, 3);
+function ol(list) {
+return '<ol class="cost-list">' + list.map(function (r) {
+return "<li><b>" + esc(r.item.name) + "</b> " + money(r.cost) + ' / 次<br><span class="c">' + money(r.item.price) + " · 累计出勤 " + r.n + " 次</span></li>";
+}).join("") + "</ol>";
+}
+h += '<div class="cost-cols"><div><h4>最划算 · 单次成本最低</h4>' + ol(cheap) + '</div><div><h4>最烧钱 · 单次成本最高</h4>' + ol(pricey) + "</div></div>";
+}
+h += "</div>";
+$("attStats").innerHTML = h;
+}
+$("attSearch").addEventListener("input", function () { attQuery = this.value; renderAttList();});
+
 /* ---------------- 详情 ---------------- */
 var detailId = null;
 function openDetail(id) {
@@ -970,16 +1385,21 @@ detailId = id;
 var lv = levelOf(item.price);
 var rd = retireDateOf(item);
 var photoSrc = photoOf(item);
+var seq = state.items.indexOf(item) + 1;
 var photo = photoSrc
-? '<div class="detail-photo"><img src="' + photoSrc + '" alt="' + esc(item.name) + '的照片" /></div>'
-: '<div class="detail-photo"><div class="ph">' + (ICONS[item.cat] || "") + '<div style="font-size:13px;color:var(--ink-soft);margin-top:6px">暂无照片，可点「编辑档案」补传</div></div></div>';
+? '<div class="idphoto"><div class="idphoto-frame"><img src="' + photoSrc + '" alt="' + esc(item.name) + '的证件照" /></div>' +
+'<div class="idphoto-bar"><span>姓名：' + esc(item.name) + '</span><span>编号：衣编字第 ' + pad3(seq) + " 号</span></div></div>"
+: '<div class="detail-photo"><div class="ph">' + (ICONS[item.cat] || ICON_GENERIC) + '<div style="font-size:13px;color:var(--ink-soft);margin-top:6px">暂无照片，可点「编辑档案」补传</div></div></div>';
+var attN = attCount(item.id);
 var rows =
 row("物品名称", esc(item.name) + badgeHTML(item)) +
 row("类别", esc(item.cat)) +
 row("购买价格", money(item.price)) +
 row("定级结果", lv.temp? "临时工（不占编制）": esc(lv.name) + " · 服役 " + lv.years + " 年") +
 row("入职日期", esc(item.buyDate)) +
-row("已服役", servedText(item.buyDate));
+row("已服役", servedText(item.buyDate)) +
+row("累计出勤", attN + " 次") +
+row("单次成本", attN > 0? money(item.price / attN) + " / 次": "—");
 if (item.status === "active") {
 rows += row("预计退休", rd? esc(rd) + (isOverdue(item)? ' <b style="color:var(--red-bright)">（已超期 ' + daysBetween(rd, todayStr()) + " 天）</b>": ""): "无固定期限（临时工）");
 } else {
@@ -1027,10 +1447,13 @@ var formPhoto = null; // 当前表单照片 dataURL 或 null
 function setFormThumb() {
 $("fPhotoThumb").innerHTML = formPhoto
 ? '<img src="' + formPhoto + '" alt="物品照片预览" />'
-: (ICONS[$("fCat").value] || "");
+: (ICONS[$("fCat").value] || ICON_GENERIC);
 }
 function openForm(item) {
 $("itemForm").reset();
+var cats = getCats();
+if (item && cats.indexOf(item.cat) < 0) cats = cats.concat([item.cat]);
+$("fCat").innerHTML = cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>";}).join("");
 formPhoto = item? photoOf(item): null;
 $("fId").value = item? item.id: "";
 $("formTitle").textContent = item? "编辑物品档案": "新物品入职登记";
@@ -1069,10 +1492,8 @@ $(id).addEventListener("change", updateLevelPreview);
 });
 $("fCat").addEventListener("change", setFormThumb);
 
-$("fPhoto").addEventListener("change", function () {
-var file = this.files && this.files[0];
-this.value = "";
-if (!file) return;
+/* 图片压缩：与照片同一套流程（最长边 800px、JPEG 0.75），成品走 IndexedDB 存储 */
+function processImageFile(file, done) {
 var reader = new FileReader();
 reader.onload = function () {
 var img = new Image();
@@ -1084,14 +1505,22 @@ var cw = Math.round(w * scale), ch = Math.round(h * scale);
 var canvas = document.createElement("canvas");
 canvas.width = cw; canvas.height = ch;
 canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
-formPhoto = canvas.toDataURL("image/jpeg", 0.75);
-setFormThumb();
-toast("照片已压缩存入档案");
+done(canvas.toDataURL("image/jpeg", 0.75));
 };
 img.onerror = function () { toast("这张图片读不出来，换一张试试");};
 img.src = reader.result;
 };
 reader.readAsDataURL(file);
+}
+$("fPhoto").addEventListener("change", function () {
+var file = this.files && this.files[0];
+this.value = "";
+if (!file) return;
+processImageFile(file, function (url) {
+formPhoto = url;
+setFormThumb();
+toast("照片已压缩存入档案");
+});
 });
 $("fPhotoDel").addEventListener("click", function () { formPhoto = null; setFormThumb();});
 
@@ -1156,8 +1585,8 @@ switchView("retired");
 
 /* ---------------- 核减 ---------------- */
 function openCutPicker() {
-var opts = CATS.map(function (c) {
-return '<button class="chip" data-cut="' + c + '" style="margin:0 6px 8px 0">' + c + "（现 " + state.settings.quotas[c] + " 编）</button>";
+var opts = getCats().map(function (c) {
+return '<button class="chip" data-cut="' + esc(c) + '" style="margin:0 6px 8px 0">' + esc(c) + "（现 " + state.settings.quotas[c] + " 编）</button>";
 }).join("");
 showMsg("办理编制核减", "本轮核减 1 个编制。请点选要核减的类别（点选即生效，所选类别编制上限 −1）：", "暂不办理", null, '<div style="margin-top:10px">' + opts + "</div>");
 $("msgExtra").querySelectorAll("[data-cut]").forEach(function (b) {
@@ -1176,11 +1605,44 @@ if (cutDue()) setTimeout(openCutPicker, 400); // 一次补办多轮
 }
 
 /* ---------------- 设置 ---------------- */
+function deleteCategory(name) {
+var n = activeItems().filter(function (i) { return i.cat === name;}).length;
+if (n > 0) {
+showMsg("这个分类删不了", "「" + name + "」分类下还有 " + n + " 件在职物品。\n请先到「在职台账」把它们改到其他分类（点开档案 → 编辑档案），或为它们办理退休，再来删除这个分类。", "知道了", null);
+return;
+}
+if (getCats().length <= 1) { showMsg("删不了", "至少要保留一个分类。", "知道了", null); return;}
+showMsg("删除分类？", "确定删除分类「" + name + "」吗？它的编制设置将一并移除。已退休档案里留存的历史分类名不受影响。", "确认删除", function () {
+state.settings.cats = getCats().filter(function (c) { return c !== name;});
+delete state.settings.quotas[name];
+if (filter === name) filter = "全部";
+save(); renderSettings(); renderAll();
+toast("分类「" + name + "」已删除");
+});
+}
+$("btnAddCat").addEventListener("click", function () {
+var name = $("newCatName").value.trim();
+var q = parseInt($("newCatQuota").value, 10);
+if (!name) { toast("请先填写新分类名称"); return;}
+if (getCats().indexOf(name) >= 0) { toast("已有同名分类，换个名字"); return;}
+state.settings.cats = getCats().concat([name]);
+state.settings.quotas[name] = isNaN(q) || q < 0? 0: q;
+$("newCatName").value = "";
+$("newCatQuota").value = "";
+save(); renderSettings(); renderAll();
+toast("分类「" + name + "」已新增，可在入职时选用");
+});
 function renderSettings() {
 var st = state.settings;
-$("quotaInputs").innerHTML = CATS.map(function (c) {
-return '<div class="field" style="margin:0"><label>' + c + '</label><input type="number" min="0" step="1" data-quota="' + c + '" value="' + st.quotas[c] + '" aria-label="' + c + '编制上限" /></div>';
+$("catRows").innerHTML = getCats().map(function (c) {
+return '<div class="cat-row">' +
+'<input type="text" data-catname data-orig="' + esc(c) + '" value="' + esc(c) + '" maxlength="10" aria-label="分类名称" />' +
+'<input type="number" min="0" step="1" data-catquota value="' + (+st.quotas[c] || 0) + '" aria-label="' + esc(c) + '编制数" />' +
+'<button type="button" class="btn danger-ghost small" data-delcat="' + esc(c) + '">删除</button></div>';
 }).join("");
+$("catRows").querySelectorAll("[data-delcat]").forEach(function (b) {
+b.addEventListener("click", function () { deleteCategory(b.getAttribute("data-delcat"));});
+});
 $("setTempCap").value = st.tempCap;
 $("setTempPrice").value = st.tempPrice;
 $("setCycle").value = st.cycleYears;
@@ -1193,10 +1655,28 @@ return '<div class="tier-row">' +
 }
 $("btnSaveSettings").addEventListener("click", function () {
 var st = state.settings;
-document.querySelectorAll("[data-quota]").forEach(function (inp) {
-var v = parseInt(inp.value, 10);
-st.quotas[inp.getAttribute("data-quota")] = isNaN(v) || v < 0? 0: v;
+// 分类：先收集并查重，确认无误后再应用改名（物品分类随之迁移）
+var rowsData = [], seenNames = {}, dupName = false;
+document.querySelectorAll("#catRows .cat-row").forEach(function (row) {
+var nameInp = row.querySelector("[data-catname]");
+var name = nameInp.value.trim();
+if (!name) return;
+if (seenNames[name]) { dupName = true; return;}
+seenNames[name] = true;
+var qv = parseInt(row.querySelector("[data-catquota]").value, 10);
+rowsData.push({ name: name, orig: nameInp.getAttribute("data-orig"), quota: isNaN(qv) || qv < 0? 0: qv});
 });
+if (dupName) { toast("分类名称不能重复，请改掉重名的再保存"); return;}
+if (!rowsData.length) { toast("至少要保留一个分类"); return;}
+var newQuotas = {};
+rowsData.forEach(function (r) {
+newQuotas[r.name] = r.quota;
+if (r.orig && r.orig !== r.name) {
+state.items.forEach(function (it) { if (it.cat === r.orig) it.cat = r.name;});
+}
+});
+st.cats = rowsData.map(function (r) { return r.name;});
+st.quotas = newQuotas;
 var tc = parseInt($("setTempCap").value, 10);
 st.tempCap = isNaN(tc) || tc < 0? 0: tc;
 var tp = parseFloat($("setTempPrice").value);
@@ -1218,8 +1698,13 @@ renderAll();
 toast("设置已保存，全局按新规重新核定");
 });
 $("btnResetSettings").addEventListener("click", function () {
-showMsg("恢复默认设置？", "编制上限、临时工规则、级别与核减周期将恢复为局颁标准。物品台账不受影响。", "恢复默认", function () {
-state.settings = defaultSettings();
+showMsg("恢复默认设置？", "编制上限、临时工规则、级别与核减周期将恢复为局颁标准。物品台账不受影响；你自建的分类会保留（仅编制数保留现值）。", "恢复默认", function () {
+var keepCats = getCats(), keepQuotas = state.settings.quotas;
+var ns = defaultSettings();
+keepCats.forEach(function (c) {
+if (ns.cats.indexOf(c) < 0) { ns.cats.push(c); ns.quotas[c] = keepQuotas[c] || 0;}
+});
+state.settings = ns;
 save(); renderSettings(); renderAll();
 toast("已恢复默认设置");
 });
@@ -1252,6 +1737,7 @@ $("btnSample").addEventListener("click", function () {
 var doLoad = function () {
 clearAllPhotos();
 state.items = sampleItems();
+state.attendance = {};
 save(); renderAll();
 toast("示例数据已载入：13 件（含 1 件已退休、1 件应退未退）");
 };
@@ -1277,6 +1763,7 @@ document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("ac
 $("view-" + name).classList.add("active");
 if (name === "dash") renderDash();
 if (name === "ledger") renderLedger();
+if (name === "attendance") renderAttendance();
 if (name === "retired") renderRetired();
 if (name === "settings") renderSettings();
 window.scrollTo({ top: 0});
