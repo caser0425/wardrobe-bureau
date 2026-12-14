@@ -467,14 +467,92 @@ function saveState(){
   try{localStorage.setItem(STATE_KEY,JSON.stringify(S));}
   catch(e){toast("本地存储空间不足，照片可能没存下");}
 }
+/* ============ 旧版数据迁移（v1.2 修复） ============
+   旧公开试用版数据在 localStorage["ywbz_trial_v1"]，照片在 IndexedDB["ywbz_photos_v1"]；
+   v1.2 换了 STATE_KEY 导致旧数据读不到。迁移只读旧 key、写新 key，旧 key 保留不删。 */
+var LEGACY_KEY="ywbz_trial_v1";
+var MIGRATED_KEY="ywbz_migrated_v12";
+var SAMPLE_IDS={s1:1,s2:1,s3:1,s4:1,s5:1,s6:1,s7:1,s8:1,s9:1,s10:1,s11:1,s12:1,s13:1,s14:1,s15:1,s16:1};
+function readLegacyState(){
+  try{
+    var raw=localStorage.getItem(LEGACY_KEY);
+    if(!raw)return null;
+    var parsed=JSON.parse(raw);
+    if(parsed&&parsed.settings&&Array.isArray(parsed.items)&&parsed.items.length)return parsed;
+  }catch(e){}
+  return null;
+}
+function isSampleOnly(state){
+  return state.items.every(function(it){return SAMPLE_IDS[it.id];});
+}
+function migrateLegacyInto(state,legacy){
+  var sampleOnly=isSampleOnly(state);
+  var base=sampleOnly?{firstVisit:legacy.firstVisit||state.firstVisit,cutsDone:legacy.cutsDone||0,
+    settings:legacy.settings,items:[],attendance:{}}:state;
+  var have={};
+  base.items.forEach(function(it){have[it.id]=1;});
+  legacy.items.forEach(function(it){
+    if(have[it.id])return;
+    base.items.push({id:it.id,name:it.name||"",cat:it.cat||"",price:+it.price||0,
+      buyDate:it.buyDate||"",photoPath:it.photo||"",note:it.note||"",
+      status:it.status||"active",retireDate:it.retireDate||null,retireDest:it.retireDest||null});
+  });
+  var att=legacy.attendance||{};
+  Object.keys(att).forEach(function(d){
+    var cur=base.attendance[d]||(base.attendance[d]=[]);
+    (att[d]||[]).forEach(function(id){if(cur.indexOf(id)<0)cur.push(id);});
+  });
+  return normalize(base);
+}
 function loadState(){
+  var legacy=null;
+  try{if(!localStorage.getItem(MIGRATED_KEY))legacy=readLegacyState();}catch(e){}
+  var current=null;
   try{
     var raw=localStorage.getItem(STATE_KEY);
-    if(raw){var parsed=JSON.parse(raw);if(parsed&&parsed.settings&&parsed.items)return normalize(parsed);}
+    if(raw){var parsed=JSON.parse(raw);if(parsed&&parsed.settings&&parsed.items)current=normalize(parsed);}
   }catch(e){}
+  if(legacy){
+    var merged=migrateLegacyInto(current||sampleState(),legacy);
+    try{
+      localStorage.setItem(STATE_KEY,JSON.stringify(merged));
+      localStorage.setItem(MIGRATED_KEY,"1");
+    }catch(e){}
+    setTimeout(function(){toast("已恢复你之前的数据："+legacy.items.length+" 件单品");},600);
+    return merged;
+  }
+  if(current)return current;
   var s=sampleState();
   try{localStorage.setItem(STATE_KEY,JSON.stringify(s));}catch(e){}
   return s;
+}
+/* 旧版照片在 IndexedDB，异步搬回 photoPath；只补缺失的，不覆盖新照片 */
+function migrateLegacyPhotos(){
+  if(!window.indexedDB)return;
+  var need=S.items.filter(function(it){return !it.photoPath;});
+  if(!need.length)return;
+  var req;
+  try{req=indexedDB.open("ywbz_photos_v1",1);}catch(e){return;}
+  req.onsuccess=function(){
+    var db=req.result;
+    if(!db.objectStoreNames.contains("photos")){db.close();return;}
+    var out={};
+    try{
+      var cur=db.transaction("photos","readonly").objectStore("photos").openCursor();
+      cur.onsuccess=function(){
+        var c=cur.result;
+        if(c){out[c.key]=c.value;c.continue();return;}
+        var changed=false;
+        S.items.forEach(function(it){
+          if(!it.photoPath&&out[it.id]){it.photoPath=out[it.id];changed=true;}
+        });
+        if(changed){saveState();renderAll();}
+        db.close();
+      };
+      cur.onerror=function(){db.close();};
+    }catch(e){db.close();}
+  };
+  req.onerror=function(){};
 }
 function findItem(id){return S.items.filter(function(i){return i.id===id;})[0]||null;}
 function uid(){return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -1741,6 +1819,7 @@ $("backup-file").addEventListener("change",function(e){
 /* ============ 启动 ============ */
 S=loadState();
 renderAll();
+migrateLegacyPhotos();
 showView("home");
 </script>
 <div style="text-align:center;padding:18px 16px 28px;font-size:13px;color:var(--ink-soft);line-height:1.9">正式版在微信小程序：微信搜索「衣物编制册」<br><span style="font-size:11px;opacity:.75">AppID wxef725fe90de4bfe1 · 原始 ID gh_baa0dbb8b9a1</span></div></body>
