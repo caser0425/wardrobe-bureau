@@ -472,23 +472,67 @@ var S=null;
 var PHOTO_DB="ywbz_photos_v1";
 var photoDbOK=true;
 function isDataUrl(v){return typeof v==="string"&&v.indexOf("data:")===0;}
-function serializeState(state,forceSlim){
+function serializeState(state){
+  /* v1.2.2：照片 dataURL 永不写入 localStorage（无论 IndexedDB 是否可用）。
+     旧逻辑在 photoDbOK=false 或照片未标记 photoStored 时仍整表带照片保存，
+     迁移/启动保存必超配额、每次刷新弹存储 toast。 */
   var slim=JSON.parse(JSON.stringify(state));
   slim.items.forEach(function(it){
-    if(isDataUrl(it.photoPath)&&photoDbOK&&(forceSlim||SAMPLE_IDS[it.id]||it.photoStored)){
+    if(isDataUrl(it.photoPath)){
       it.photoPath="";
       if(!SAMPLE_IDS[it.id])it.photoStored=1;
     }
   });
   return JSON.stringify(slim);
 }
+var saveRecoveryTried=false;
 function saveState(){
   try{localStorage.setItem(STATE_KEY,serializeState(S));return true;}
   catch(e){
-    /* 照片尚在写入 IndexedDB 时先瘦身落盘，保证出勤等小变更先存下 */
-    try{localStorage.setItem(STATE_KEY,serializeState(S,true));return true;}
-    catch(e2){toast("数据保存失败：本地存储空间不足，请先导出备份");return false;}
+    /* 配额仍失败多半是旧 key ywbz_trial_v1 大数据占满：归档旧数据到
+       IndexedDB 后把旧 key 瘦身为标记，释放配额再重试一次，不弹 toast。 */
+    if(!saveRecoveryTried){
+      saveRecoveryTried=true;
+      archiveLegacyAndRetry(function(ok){
+        if(ok){try{localStorage.setItem(STATE_KEY,serializeState(S));return;}catch(e2){}}
+        toast("数据保存失败：本地存储空间不足，请先导出备份");
+      });
+      return false;
+    }
+    toast("数据保存失败：本地存储空间不足，请先导出备份");return false;
   }
+}
+/* 旧 key 归档：原始旧数据完整写入 IndexedDB 独立库，确认成功后才把
+   localStorage 旧 key 换成小标记释放配额。数据不删除，只是换存储位置；
+   新 state 已含迁移后的单品/出勤，照片在 ywbz_photos_v1。 */
+function archiveLegacyAndRetry(done){
+  var raw=null;
+  try{raw=localStorage.getItem(LEGACY_KEY);}catch(e){}
+  if(!raw||raw.length<102400){done(false);return;}
+  if(!window.indexedDB){done(false);return;}
+  var req;
+  try{req=indexedDB.open("ywbz_legacy_archive_v1",1);}catch(e){done(false);return;}
+  req.onupgradeneeded=function(){
+    var db=req.result;
+    if(!db.objectStoreNames.contains("kv"))db.createObjectStore("kv");
+  };
+  req.onerror=function(){done(false);};
+  req.onsuccess=function(){
+    var db=req.result;
+    try{
+      var tx=db.transaction("kv","readwrite");
+      tx.objectStore("kv").put(raw,"ywbz_trial_v1");
+      tx.oncomplete=function(){
+        db.close();
+        try{
+          localStorage.setItem(LEGACY_KEY,JSON.stringify({archived:"idb:ywbz_legacy_archive_v1",at:todayStr()}));
+          localStorage.setItem(MIGRATED_KEY,"1");
+          done(true);
+        }catch(e){done(false);}
+      };
+      tx.onerror=function(){db.close();done(false);};
+    }catch(e){db.close();done(false);}
+  };
 }
 function openPhotoDb(cb){
   if(!window.indexedDB){photoDbOK=false;cb(null);return;}
@@ -548,12 +592,13 @@ function extractPhotosToIdb(){
     if(isDataUrl(it.photoPath)&&!SAMPLE_IDS[it.id]&&!it.photoStored)map[it.id]=it.photoPath;
   });
   if(Object.keys(map).length){
+    /* 先瘦身落盘（serialize 已不带照片），再异步写 IndexedDB；
+       写成功后补 photoStored 标记。启动不再整表带照片保存。 */
+    saveState();
     idbPutPhotos(map,function(ok){
-      if(ok){S.items.forEach(function(it){if(map[it.id])it.photoStored=1;});}
-      saveState();
+      if(ok){S.items.forEach(function(it){if(map[it.id])it.photoStored=1;});saveState();}
     });
   }
-  saveState();
 }
 function hydrateSamplePhotos(){
   if(!Object.keys(SAMPLE_PHOTO_MAP).length)sampleState();
@@ -612,7 +657,8 @@ function loadState(){
       localStorage.setItem(STATE_KEY,serializeState(merged));
       localStorage.setItem(MIGRATED_KEY,"1");
     }catch(e){}
-    setTimeout(function(){toast("已恢复你之前的数据："+legacy.items.length+" 件单品");},600);
+    if(localStorage.getItem(MIGRATED_KEY)==="1")
+      setTimeout(function(){toast("已恢复你之前的数据："+legacy.items.length+" 件单品");},600);
     return merged;
   }
   if(current)return current;
@@ -767,11 +813,11 @@ function renderHome(){
   "<header class='doc-head'>"+
     "<p class='org'>衣物编制册<small>衣 编 册</small></p>"+
     "<div class='seal' aria-hidden='true'><span>衣物编制<br>册印</span></div>"+
-    "<div class='doc-meta'><span>衣编〔2026〕第 1 号</span><span>v1.2.1 公开试用 · 示例数据</span><span>签发：局长（你本人）</span></div>"+
+    "<div class='doc-meta'><span>衣编〔2026〕第 1 号</span><span>v1.2.2 公开试用 · 示例数据</span><span>签发：局长（你本人）</span></div>"+
     "<hr class='red-rule'><hr class='red-rule thin'>"+
   "</header>"+
   "<p class='notice neutral'><b>完整版测试要点</b>：四页齐全（总览/台账/出勤/我的）+ 详情/编辑。"+
-  "v1.2 新功能：台账·出勤大卡/小卡切换、详情「常和它一起出勤」；v1.2.1 修复照片占满本地存储导致记出勤保存失败。"+
+  "v1.2 新功能：台账·出勤大卡/小卡切换、详情「常和它一起出勤」；v1.2.2 修复刷新启动弹存储空间不足（旧数据占配额+启动整表保存）。"+
   "示例数据里羽绒服已应退未退、核减已到期、跑步鞋与开衫闲置预警，可直接点着测；改动会存本机，刷新不丢，「我的」里可恢复示例。</p>"+
   "<div class='card' style='margin-top:14px'><div class='stat-grid'>"+
     "<div class='stat'><div class='num'>"+tq+"</div><div class='lbl'>总编制（件）</div></div>"+
@@ -818,7 +864,7 @@ function renderHome(){
   "</div>"+
   "<button type='button' class='btn block' id='home-add'>新物品入职</button>"+
   (S.items.length?"":"<div class='muted small center-note'>台账还是空的，点上方按钮把第一件衣服报到进来，或到「我的」载入示例数据练手。</div>")+
-  "<footer class='signoff'><p class='so-name'>衣物编制册 · v1.2.1 公开试用</p>"+
+  "<footer class='signoff'><p class='so-name'>衣物编制册 · v1.2.2 公开试用</p>"+
   "<div class='seal-mini' aria-hidden='true'><span>衣物编制<br>册印</span></div>"+
   "<p class='so-slogan'>退休一个，才能进一个</p>"+
   "<p class='so-note'>内部文件，请勿外传（其实随便传）· 两年核减，减负前行</p></footer>";
@@ -1914,6 +1960,17 @@ $("backup-file").addEventListener("change",function(e){
 /* ============ 启动 ============ */
 S=loadState();
 hydrateSamplePhotos();
+/* IndexedDB 不可用时照片没法落盘，但旧 key 里还有原图：只读回填显示，
+   不写回 localStorage，避免再次撑爆配额。 */
+(function(){
+  var missing=S.items.some(function(it){return !it.photoPath&&!SAMPLE_IDS[it.id];});
+  if(!missing)return;
+  var legacy=readLegacyState();
+  if(!legacy)return;
+  var byId={};
+  legacy.items.forEach(function(it){if(it.photo)byId[it.id]=it.photo;});
+  S.items.forEach(function(it){if(!it.photoPath&&byId[it.id])it.photoPath=byId[it.id];});
+})();
 extractPhotosToIdb();
 renderAll();
 migrateLegacyPhotos();
