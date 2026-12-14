@@ -5,3 +5,5 @@
 - 在线试用：https://caser0425.github.io/wardrobe-bureau/
 - 当前为 v1.2 公开试用版，内置示例数据；你的数据只存在自己浏览器的本地存储里，不上传服务器。
 - 也有微信小程序版「衣物编制册」。
+
+正式版在微信小程序：微信搜索「衣物编制册」（AppID wxef725fe90de4bfe1 · 原始 ID gh_baa0dbb8b9a1）。
