@@ -331,8 +331,11 @@ function quotaCheck(items,st,cat,price,excludeId){
   return null;
 }
 function attCount(att,id){var n=0;Object.keys(att||{}).forEach(function(d){if(att[d].indexOf(id)>=0)n++;});return n;}
+function sanitizePrior(v){var n=Math.floor(Number(v));return isFinite(n)&&n>0?n:0;}
+function priorOf(item){return item?sanitizePrior(item.priorWearCount):0;}
+function totalCount(att,item){return priorOf(item)+attCount(att,item.id);}
 function lastAttDate(att,id){var best=null;Object.keys(att||{}).forEach(function(d){if(att[d].indexOf(id)>=0&&(!best||d>best))best=d;});return best;}
-function costPerWear(item,att){var n=attCount(att,item.id);return n>0?item.price/n:null;}
+function costPerWear(item,att){var n=totalCount(att,item);return n>0?item.price/n:null;}
 function idleInfo(item,att,today){
   var t=today||todayStr(),last=lastAttDate(att,item.id);
   var days=daysBetween(last||item.buyDate,t);
@@ -382,6 +385,7 @@ function servedProgress(item,st,today){
 
 /* ============ 示例数据（16 件 + 近 44 天出勤记录） ============ */
 var SAMPLE_PHOTO_MAP={};
+var SAMPLE_PHOTO_BY_NAME={};
 function sampleState(){
   var raw=[
     ["s1","黑色长款羽绒服","衣服",1299,"2021-11-18","data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAGQAZADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKK/MT/goR+2N8Q/A/xG1Hw54M8Ry6HounBLeRrAKkz3AUu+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LB7Ye2WFft5L/wAE0PgJIML4b1KMf7OtXX9ZDVZP+CYvwJiXamj6wq+n9s3B/m1AH4zeGrS6HiDSnltSES+ty3IPHmqa/oC/aQj839n34lLgN/xTmoHB/wCvd68G1D/gl18H7i8gubG78T6UYirCO31JXRiDnJ8yNj27Gvq/X9BsvE2halo+owi40/ULaS0uYSSN8UilXXIIIyCRxQB/NvdJfNGGCW7p5YYFCB9CcVRls9TdDykYHU4Fft3/AMOyPgEBhPDWoxrxwus3WOmP7/tTT/wTF+AbNlvD+qP7HWrn/wCLoA/DmWHU0/5eM/RRTFttSJx9sYf8BH+Ffug//BM39nto0QeDbldv8S6xeAtz3/e81Um/4Jffs/TDH/CM6lHzn5Nauv6vQB+H8TaiNymdcqcZKCrCG8Gd8iHI4wgr9r2/4JZ/AMg7dF1mMkYyNZnOPzJrBb/gkd8FGJI1PxivsNTh/wDjFAH4420czzuzSHORxgDtX2z/AMEq4GX9qFGLE/8AEjvOO3WKvs/QP+CV/wACtGXFzZ69rR37wb/VnGB/d/dBBiva/ht+y78LPg/rg1nwd4L07QtVEL24vYA7TeW2Ny7mYnBwPyoA9TooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==",""],
@@ -403,8 +407,9 @@ function sampleState(){
   ];
   var items=raw.map(function(r){
     SAMPLE_PHOTO_MAP[r[0]]=r[5];
+    SAMPLE_PHOTO_BY_NAME[r[1]]=r[5];
     return {id:r[0],name:r[1],cat:r[2],price:r[3],buyDate:r[4],photoPath:r[5],note:r[6],
-      status:"active",retireDate:null,retireDest:null};
+      status:"active",retireDate:null,retireDest:null,priorWearCount:r[0]==="s1"?20:0};
   });
   var plan=[
     {ids:["s1","s2","s4","s7","s8"],days:8},
@@ -454,6 +459,7 @@ function normalize(state){
     if(!it.status)it.status="active";
     if(it.note==null)it.note="";
     it.price=+it.price||0;
+    it.priorWearCount=sanitizePrior(it.priorWearCount);
   });
   if(!state.attendance||typeof state.attendance!=="object")state.attendance={};
   if(!state.firstVisit)state.firstVisit=todayStr();
@@ -477,10 +483,11 @@ function serializeState(state){
      旧逻辑在 photoDbOK=false 或照片未标记 photoStored 时仍整表带照片保存，
      迁移/启动保存必超配额、每次刷新弹存储 toast。 */
   var slim=JSON.parse(JSON.stringify(state));
+  if(!Object.keys(SAMPLE_PHOTO_MAP).length)sampleState();
   slim.items.forEach(function(it){
     if(isDataUrl(it.photoPath)){
+      if(it.photoPath!==samplePhotoFor(it))it.photoStored=1;
       it.photoPath="";
-      if(!SAMPLE_IDS[it.id])it.photoStored=1;
     }
   });
   return JSON.stringify(slim);
@@ -559,7 +566,8 @@ function idbPutPhotos(map,done){
   });
 }
 function storeItemPhoto(it){
-  if(!isDataUrl(it.photoPath)||SAMPLE_IDS[it.id])return;
+  if(!isDataUrl(it.photoPath))return;
+  if(it.photoPath===samplePhotoFor(it))return;
   var m={};m[it.id]=it.photoPath;
   idbPutPhotos(m,function(ok){if(ok){it.photoStored=1;saveState();}});
 }
@@ -589,7 +597,7 @@ function idbClearPhotos(){
 function extractPhotosToIdb(){
   var map={};
   S.items.forEach(function(it){
-    if(isDataUrl(it.photoPath)&&!SAMPLE_IDS[it.id]&&!it.photoStored)map[it.id]=it.photoPath;
+    if(isDataUrl(it.photoPath)&&!it.photoStored&&it.photoPath!==samplePhotoFor(it))map[it.id]=it.photoPath;
   });
   if(Object.keys(map).length){
     /* 先瘦身落盘（serialize 已不带照片），再异步写 IndexedDB；
@@ -600,10 +608,29 @@ function extractPhotosToIdb(){
     });
   }
 }
+/* 破图自愈（v1.3 未发布包补丁）：示例单品照片引用失效时回填随包示例照片。
+   失效 = 空、blob:/wxfile:/相对路径等跨会话残缺引用、残缺 dataURL；
+   有效 dataURL（用户自己换过的照片）与 http(s) 照片绝不覆盖；
+   photoStored 表示照片本体可能在 IndexedDB，先留给 migrateLegacyPhotos 核对，
+   查不到实际照片时再由它回填示例图；photoRemoved（用户主动删图）不复活。 */
+function isUsablePhoto(v){
+  if(typeof v!=="string"||!v)return false;
+  if(/^https?:\/\//.test(v))return true;
+  return v.length>200&&/^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+$/.test(v);
+}
+function samplePhotoFor(it){
+  if(!it)return null;
+  if(!Object.keys(SAMPLE_PHOTO_MAP).length)sampleState();
+  return SAMPLE_PHOTO_MAP[it.id]||SAMPLE_PHOTO_BY_NAME[it.name]||null;
+}
 function hydrateSamplePhotos(){
   if(!Object.keys(SAMPLE_PHOTO_MAP).length)sampleState();
   S.items.forEach(function(it){
-    if(!it.photoPath&&SAMPLE_PHOTO_MAP[it.id])it.photoPath=SAMPLE_PHOTO_MAP[it.id];
+    var sample=samplePhotoFor(it);
+    if(it.photoRemoved){if(!isUsablePhoto(it.photoPath))it.photoPath="";return;}
+    if(isUsablePhoto(it.photoPath))return;
+    if(it.photoStored){it.photoPath="";return;}
+    it.photoPath=sample||"";
   });
 }
 /* ============ 旧版数据迁移（v1.2 修复） ============
@@ -668,11 +695,26 @@ function loadState(){
 }
 /* 照片在 IndexedDB，异步回填 photoPath 供渲染；只补缺失的，不覆盖已有照片 */
 function migrateLegacyPhotos(){
-  var need=S.items.filter(function(it){return !it.photoPath&&!SAMPLE_IDS[it.id];});
+  var need=S.items.filter(function(it){
+    if(isUsablePhoto(it.photoPath)||it.photoRemoved)return false;
+    return !samplePhotoFor(it)||!!it.photoStored;
+  });
   if(!need.length)return;
+  function fallback(){
+    /* IndexedDB 读不到时只在内存里回填示例图展示，不删 photoStored、不落盘：
+       照片本体可能还在库里，下次能读时仍可恢复用户照片 */
+    var changed=false;
+    need.forEach(function(it){
+      var sample=samplePhotoFor(it);
+      if(sample&&!isUsablePhoto(it.photoPath)){
+        it.photoPath=sample;changed=true;
+      }
+    });
+    if(changed)renderAll();
+  }
   openPhotoDb(function(db){
-    if(!db)return;
-    if(!db.objectStoreNames.contains("photos")){db.close();return;}
+    if(!db){fallback();return;}
+    if(!db.objectStoreNames.contains("photos")){db.close();fallback();return;}
     var out={};
     try{
       var cur=db.transaction("photos","readonly").objectStore("photos").openCursor();
@@ -680,13 +722,15 @@ function migrateLegacyPhotos(){
         var c=cur.result;
         if(c){out[c.key]=c.value;c.continue();return;}
         var changed=false;
-        S.items.forEach(function(it){
-          if(!it.photoPath&&out[it.id]){it.photoPath=out[it.id];it.photoStored=1;changed=true;}
+        need.forEach(function(it){
+          if(isUsablePhoto(out[it.id])){it.photoPath=out[it.id];it.photoStored=1;changed=true;}
+          else if(samplePhotoFor(it)){it.photoPath=samplePhotoFor(it);delete it.photoStored;changed=true;}
+          else if(it.photoStored){delete it.photoStored;changed=true;}
         });
         if(changed){saveState();renderAll();}
         db.close();
       };
-      cur.onerror=function(){db.close();};
+      cur.onerror=function(){db.close();fallback();};
     }catch(e){db.close();}
   });
 }
@@ -770,7 +814,7 @@ function badgeHtml(it){
   return html;
 }
 function thumbHtml(it,cls){
-  if(it.photoPath)return "<img class='"+cls+"' src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"' loading='lazy'>";
+  if(it.photoPath)return "<img class='"+cls+"' data-photo-id='"+esc(it.id)+"' src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"' loading='lazy'>";
   return "<span class='"+cls+" thumb-ph'>"+esc(it.cat)+"</span>";
 }
 function densitySegHtml(){
@@ -813,11 +857,11 @@ function renderHome(){
   "<header class='doc-head'>"+
     "<p class='org'>衣物编制册<small>衣 编 册</small></p>"+
     "<div class='seal' aria-hidden='true'><span>衣物编制<br>册印</span></div>"+
-    "<div class='doc-meta'><span>衣编〔2026〕第 1 号</span><span>v1.2.2 公开试用 · 示例数据</span><span>签发：局长（你本人）</span></div>"+
+    "<div class='doc-meta'><span>衣编〔2026〕第 1 号</span><span>v1.3.0 公开试用 · 示例数据</span><span>签发：局长（你本人）</span></div>"+
     "<hr class='red-rule'><hr class='red-rule thin'>"+
   "</header>"+
-  "<p class='notice neutral'><b>完整版测试要点</b>：四页齐全（总览/台账/出勤/我的）+ 详情/编辑。"+
-  "v1.2 新功能：台账·出勤大卡/小卡切换、详情「常和它一起出勤」；v1.2.2 修复刷新启动弹存储空间不足（旧数据占配额+启动整表保存）。"+
+  "<p class='notice neutral'><b>v1.3.0 更新</b>：新增「录入前已穿次数」，旧衣服补录时填上，累计出勤与单次成本自动算上；示例照片破图自动修复。"+
+  "台账·出勤大卡/小卡切换、详情「常和它一起出勤」都在。"+
   "示例数据里羽绒服已应退未退、核减已到期、跑步鞋与开衫闲置预警，可直接点着测；改动会存本机，刷新不丢，「我的」里可恢复示例。</p>"+
   "<div class='card' style='margin-top:14px'><div class='stat-grid'>"+
     "<div class='stat'><div class='num'>"+tq+"</div><div class='lbl'>总编制（件）</div></div>"+
@@ -864,7 +908,7 @@ function renderHome(){
   "</div>"+
   "<button type='button' class='btn block' id='home-add'>新物品入职</button>"+
   (S.items.length?"":"<div class='muted small center-note'>台账还是空的，点上方按钮把第一件衣服报到进来，或到「我的」载入示例数据练手。</div>")+
-  "<footer class='signoff'><p class='so-name'>衣物编制册 · v1.2.2 公开试用</p>"+
+  "<footer class='signoff'><p class='so-name'>衣物编制册 · v1.3.0 公开试用</p>"+
   "<div class='seal-mini' aria-hidden='true'><span>衣物编制<br>册印</span></div>"+
   "<p class='so-slogan'>退休一个，才能进一个</p>"+
   "<p class='so-note'>内部文件，请勿外传（其实随便传）· 两年核减，减负前行</p></footer>";
@@ -934,7 +978,7 @@ function renderLedger(){
   }else if(ui.density==="large"){
     html+="<div class='list'>"+list.map(function(it){
       var lv=levelOf(it.price,st),rd=retireDateOf(it,st);
-      var n=attCount(S.attendance,it.id),cost=costPerWear(it,S.attendance);
+      var n=totalCount(S.attendance,it),cost=costPerWear(it,S.attendance);
       var meta1,meta2;
       if(it.status==="retired"){
         meta1="入职 "+it.buyDate+" · 购入价 "+money(it.price);
@@ -955,9 +999,9 @@ function renderLedger(){
   }else{
     html+="<div class='grid'>"+list.map(function(it){
       var lv=levelOf(it.price,st);
-      var n=attCount(S.attendance,it.id),cost=costPerWear(it,S.attendance);
+      var n=totalCount(S.attendance,it),cost=costPerWear(it,S.attendance);
       return "<button type='button' class='cell"+(isOverdue(it,st,today)?" overdue":"")+"' data-detail='"+it.id+"' aria-label='查看"+esc(it.name)+"档案'>"+
-        (it.photoPath?"<img src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"' loading='lazy'>":"<span class='cell-ph'>"+esc(it.cat)+"</span>")+
+        (it.photoPath?"<img data-photo-id='"+esc(it.id)+"' src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"' loading='lazy'>":"<span class='cell-ph'>"+esc(it.cat)+"</span>")+
         "<span class='cell-name'>"+esc(it.name)+"</span>"+
         "<span class='cell-sub'>"+money(it.price)+" · "+(it.status==="retired"?"已退休":lv.name)+"</span>"+
         "<span class='cell-sub'>出勤 "+n+" 次 · "+(cost!==null?"¥"+Math.round(cost)+"/次":"—")+"</span></button>";
@@ -1007,7 +1051,7 @@ function renderAttend(){
   list.sort(function(a,b){
     var oa=dayArr.indexOf(a.id)>=0?0:1,ob=dayArr.indexOf(b.id)>=0?0:1;
     if(oa!==ob)return oa-ob;
-    var ca=attCount(S.attendance,a.id),cb=attCount(S.attendance,b.id);
+    var ca=totalCount(S.attendance,a),cb=totalCount(S.attendance,b);
     if(ca!==cb)return cb-ca;
     return a.buyDate<b.buyDate?-1:1;
   });
@@ -1037,9 +1081,9 @@ function renderAttend(){
       var idle=idleMap[it.id]!=null&&!on;
       return "<button type='button' class='cell"+(on?" checked":"")+"' data-toggle='"+it.id+"' aria-pressed='"+on+"' aria-label='"+esc(it.name)+(on?"，该日已出勤，点按取消":"，点按打卡")+"'>"+
         "<span class='tick' aria-hidden='true'>✓</span>"+
-        (it.photoPath?"<img src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"' loading='lazy'>":"<span class='cell-ph'>"+esc(it.cat)+"</span>")+
+        (it.photoPath?"<img data-photo-id='"+esc(it.id)+"' src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"' loading='lazy'>":"<span class='cell-ph'>"+esc(it.cat)+"</span>")+
         "<span class='cell-name'>"+esc(it.name)+"</span>"+
-        "<span class='cell-sub'>累计 "+attCount(S.attendance,it.id)+" 次"+(idle?" · 闲置":"")+"</span></button>";
+        "<span class='cell-sub'>累计 "+totalCount(S.attendance,it)+" 次"+(idle?" · 闲置":"")+"</span></button>";
     }).join("")+"</div>";
   }else{
     html+="<div class='list'>"+list.map(function(it){
@@ -1050,7 +1094,7 @@ function renderAttend(){
         "<span class='att-badges'><span class='badge"+(lv.temp?" temp":"")+"'>"+lv.name+"</span>"+
         (isOverdue(it,st,today)?"<span class='badge overdue'>应退未退</span>":"")+
         (idle?"<span class='badge idle'>闲置预警</span>":"")+"</span>"+
-        "<span class='att-meta'>"+esc(it.cat)+" · 累计出勤 "+attCount(S.attendance,it.id)+" 次</span></span>"+
+        "<span class='att-meta'>"+esc(it.cat)+" · 累计出勤 "+totalCount(S.attendance,it)+" 次</span></span>"+
         "<button type='button' class='btn small att-btn"+(on?"":" ghost")+"' data-toggle='"+it.id+"' aria-pressed='"+on+"' aria-label='为"+esc(it.name)+(on?"取消":"")+"打卡'>"+
         (on?"✓ 已出勤":"记出勤")+"</button></div>";
     }).join("")+"</div>";
@@ -1083,7 +1127,7 @@ function renderAttend(){
   /* 统计双榜 */
   var ranked=[];
   S.items.forEach(function(it){
-    var n=attCount(S.attendance,it.id);
+    var n=totalCount(S.attendance,it);
     if(n>0)ranked.push({name:it.name,n:n,cost:it.price/n,price:it.price});
   });
   var cheap=ranked.slice().sort(function(a,b){return a.cost-b.cost;}).slice(0,3);
@@ -1148,7 +1192,7 @@ function renderDetail(){
   if(!it){view.innerHTML="<div class='empty'><div class='big'>档案不存在</div></div>";return;}
   var st=S.settings,today=todayStr();
   var lv=levelOf(it.price,st),rd=retireDateOf(it,st);
-  var attN=attCount(S.attendance,it.id),cost=costPerWear(it,S.attendance);
+  var attN=totalCount(S.attendance,it),priorN=priorOf(it),cost=costPerWear(it,S.attendance);
   var overdue=isOverdue(it,st,today);
   var checkedToday=(S.attendance[today]||[]).indexOf(it.id)>=0;
   var pairs=coOccurrence(S.attendance,it.id,5).map(function(p){
@@ -1165,7 +1209,7 @@ function renderDetail(){
     ["定级结果",lv.temp?"临时工（不占编制）":lv.name+" · 服役 "+lv.years+" 年"],
     ["入职日期",it.buyDate],
     ["已服役",servedText(it.buyDate,today)],
-    ["累计出勤",attN+" 次"],
+    ["累计出勤",priorN>0?attN+" 次（录入前 "+priorN+" + 打卡 "+attCount(S.attendance,it.id)+"）":attN+" 次"],
     ["单次成本",cost!==null?money(cost)+" / 次":"—"]
   ];
   if(it.status==="active"){
@@ -1178,7 +1222,7 @@ function renderDetail(){
 
   var html="<button type='button' class='btn plain small back-btn' id='detail-back'>‹ 返回</button>";
   if(it.photoPath){
-    html+="<div class='idphoto'><div class='idphoto-frame'><img src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"证件照'></div>"+
+    html+="<div class='idphoto'><div class='idphoto-frame'><img data-photo-id='"+esc(it.id)+"' src='"+esc(it.photoPath)+"' alt='"+esc(it.name)+"证件照'></div>"+
       "<div class='idphoto-bar'><span>姓名："+esc(it.name)+"</span><span>编号："+seqTextOf(it)+"</span></div></div>"+
       "<button type='button' class='btn ghost small' id='save-idphoto'>保存证件照</button>";
   }else{
@@ -1348,6 +1392,9 @@ function renderEdit(it){
       "<input class='field-input' id='f-price' type='number' aria-label='购买价格（元）' inputmode='decimal' min='0' step='any' placeholder='如：1299' value='"+(it?it.price:"")+"'></div>"+
     "<div class='field'><div class='field-label'>入职（购入）日期</div>"+
       "<input class='field-input' id='f-date' type='date' aria-label='入职（购入）日期' value='"+(it?it.buyDate:todayStr())+"'></div>"+
+    "<div class='field'><div class='field-label'>录入前已穿次数（旧衣服补录，可空）</div>"+
+      "<input class='field-input' id='f-prior' type='number' aria-label='录入前已穿次数' inputmode='numeric' min='0' step='1' placeholder='如：20，不填按 0' value='"+(it&&priorOf(it)?priorOf(it):"")+"'>"+
+      "<div class='muted small' style='margin-top:6px'>录入前已经穿过的次数，计入累计出勤与单次成本；之后打卡另行累加。</div></div>"+
     "<div class='field'><div class='field-label'>备注</div>"+
       "<textarea class='field-input' id='f-note' maxlength='100' aria-label='备注' placeholder='可选，如材质、场合'>"+esc(it?it.note:"")+"</textarea></div>"+
     "<div class='preview' id='f-preview' hidden></div>"+
@@ -1357,7 +1404,7 @@ function renderEdit(it){
   function paintPhoto(){
     var box=$("photo-box");
     if(ui.editPhoto){
-      box.innerHTML="<img src='"+esc(ui.editPhoto)+"' alt='物品照片'>";
+      box.innerHTML="<img data-photo-id='"+esc(ui.editId||"")+"' src='"+esc(ui.editPhoto)+"' alt='物品照片'>";
       $("photo-actions").hidden=false;
       $("name-label").textContent="物品名称（有照片可不填，将自动命名）";
     }else{
@@ -1395,6 +1442,9 @@ function renderEdit(it){
     var price=parseFloat($("f-price").value);
     var date=$("f-date").value;
     var note=$("f-note").value.trim();
+    var priorRaw=$("f-prior").value.trim();
+    var prior=priorRaw===""?0:Number(priorRaw);
+    if(!isFinite(prior)||prior<0||Math.floor(prior)!==prior){toast("录入前已穿次数请填非负整数");return;}
     if(!name){
       if(!ui.editPhoto){toast("请填写物品名称，或先上传一张照片");return;}
       name=fallbackName(S.items,cat,ui.editId);
@@ -1409,15 +1459,20 @@ function renderEdit(it){
     if(ui.editId){
       var cur=findItem(ui.editId);
       if(cur){
-        cur.name=name;cur.cat=cat;cur.price=price;cur.buyDate=date;cur.note=note;cur.photoPath=ui.editPhoto;
-        if(isDataUrl(ui.editPhoto)&&!SAMPLE_IDS[cur.id])storeItemPhoto(cur);
-        else if(!ui.editPhoto){delete cur.photoStored;idbDeletePhoto(cur.id);}
+        var hadUsablePhoto=isUsablePhoto(cur.photoPath);
+        cur.name=name;cur.cat=cat;cur.price=price;cur.buyDate=date;cur.note=note;cur.priorWearCount=prior;cur.photoPath=ui.editPhoto;
+        if(isDataUrl(ui.editPhoto)){delete cur.photoRemoved;storeItemPhoto(cur);}
+        else if(ui.editPhoto){delete cur.photoRemoved;}
+        else if(!ui.editPhoto){
+          delete cur.photoStored;idbDeletePhoto(cur.id);
+          if(hadUsablePhoto)cur.photoRemoved=1;else hydrateSamplePhotos();
+        }
       }
       saveState();toast("档案已更新");
       renderDetail();showView("detail");
     }else{
       var newItem={id:uid(),name:name,cat:cat,price:price,buyDate:date,note:note,
-        photoPath:ui.editPhoto,status:"active",retireDate:null,retireDest:null};
+        photoPath:ui.editPhoto,status:"active",retireDate:null,retireDest:null,priorWearCount:prior};
       S.items.push(newItem);
       if(isDataUrl(ui.editPhoto))storeItemPhoto(newItem);
       saveState();
@@ -1730,10 +1785,14 @@ function importBackupFile(file){
           var durl=photos[it.id]||
             (typeof it.photo==="string"&&it.photo.indexOf("data:")===0?it.photo:null);
           delete it.photo;delete it.hasPhoto;
-          it.photoPath=durl||"";
+          it.photoPath=it.photoRemoved?"":(durl||"");
+          if(it.photoRemoved)delete it.photoStored;
         });
         S=normalize(st);
+        hydrateSamplePhotos();
         extractPhotosToIdb();
+        saveState();
+        migrateLegacyPhotos();
         ui.detailStack=[];
         toast("备份已导入："+S.items.length+" 件物品、"+Object.keys(photos).length+" 张照片");
         renderAll();
@@ -1958,18 +2017,40 @@ $("backup-file").addEventListener("change",function(e){
 });
 
 /* ============ 启动 ============ */
+/* 图片 onerror 兜底：形似有效但实际损坏的 dataURL / http 照片加载失败时，
+   示例单品（id/名称匹配）回填随包示例图，photoRemoved 不复活；
+   真实单品换占位块，不留破图问号。只改内存展示，不落盘删引用。 */
+document.addEventListener("error",function(e){
+  var img=e.target;
+  if(!img||img.tagName!=="IMG"||img.dataset.healed)return;
+  img.dataset.healed="1";
+  var it=img.dataset.photoId?findItem(img.dataset.photoId):null;
+  var sample=it?samplePhotoFor(it):null;
+  if(it&&sample&&!it.photoRemoved&&img.getAttribute("src")!==sample){
+    it.photoPath=sample;delete it.photoStored;
+    if(ui.editId===it.id)ui.editPhoto=sample;
+    img.src=sample;
+    return;
+  }
+  if(it&&img.getAttribute("src")===it.photoPath)it.photoPath="";
+  if(ui.editId&&img.dataset.photoId===ui.editId)ui.editPhoto="";
+  var ph=document.createElement("span");
+  ph.className=(img.className?img.className+" ":"")+"thumb-ph";
+  ph.textContent=it?it.cat:"无图";
+  if(img.parentNode)img.parentNode.replaceChild(ph,img);
+},true);
 S=loadState();
 hydrateSamplePhotos();
 /* IndexedDB 不可用时照片没法落盘，但旧 key 里还有原图：只读回填显示，
    不写回 localStorage，避免再次撑爆配额。 */
 (function(){
-  var missing=S.items.some(function(it){return !it.photoPath&&!SAMPLE_IDS[it.id];});
+  var missing=S.items.some(function(it){return !it.photoPath&&!it.photoRemoved&&!samplePhotoFor(it);});
   if(!missing)return;
   var legacy=readLegacyState();
   if(!legacy)return;
   var byId={};
   legacy.items.forEach(function(it){if(it.photo)byId[it.id]=it.photo;});
-  S.items.forEach(function(it){if(!it.photoPath&&byId[it.id])it.photoPath=byId[it.id];});
+  S.items.forEach(function(it){if(!it.photoPath&&!it.photoRemoved&&byId[it.id]&&isUsablePhoto(byId[it.id]))it.photoPath=byId[it.id];});
 })();
 extractPhotosToIdb();
 renderAll();
