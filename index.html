@@ -718,7 +718,7 @@
 (function () {
 "use strict";
 var KEY = "ywbz_trial_v1";
-var APP_VERSION = "1.4.1"; // 与小程序统一版本线；页脚落款与数据管理区展示
+var APP_VERSION = "1.4.2"; // 与小程序统一版本线；页脚落款与数据管理区展示
 var DENSITY_KEY = "ywbz_density";
 function getDensity() { try { return localStorage.getItem(DENSITY_KEY) === "small" ? "small" : "large"; } catch (e) { return "large"; } }
 function setDensity(d) { try { localStorage.setItem(DENSITY_KEY, d === "small" ? "small" : "large"); } catch (e) {} }
@@ -1174,14 +1174,14 @@ if (state.attendance[d].indexOf(id) >= 0 && (!best || d > best)) best = d;
 });
 return best;
 }
-/* 闲置预警：在编物品连续 30 天未出勤（从未出勤的按入职日期起算） */
+/* 闲置预警：只列闲置超过 30 天的在编物品，按闲置天数降序（久的在前）；无打卡记录的按入职日期起算 */
 function idleItems() {
 var t = todayStr();
 var out = [];
 activeItems().forEach(function (it) {
 var last = lastAttDate(it.id);
 var days = daysBetween(last || it.buyDate, t);
-if (days >= 30) out.push({ item: it, last: last, days: days});
+if (days > 30) out.push({ item: it, last: last, days: days});
 });
 out.sort(function (a, b) { return b.days - a.days;});
 return out;
@@ -1400,14 +1400,14 @@ $("quickGoAtt").addEventListener("click", function () { switchView("attendance")
 // 闲置预警（与应退未退并列）
 var idle = idleItems();
 if (!idle.length) {
-$("idleCard").innerHTML = '<div class="card"><p style="margin:0">暂无。在编物品近 30 天内都有出勤，衣柜运转良好。</p></div>';
+$("idleCard").innerHTML = '<div class="card"><p style="margin:0">暂无。没有闲置超过 30 天的在编物品。</p></div>';
 } else {
 var ih = '<div class="card"><ul class="overdue-list">';
 idle.forEach(function (x) {
-ih += "<li><span><b>" + esc(x.item.name) + "</b>（" + esc(x.item.cat) + "）</span>" +
-'<span class="days idle">' + (x.last? "已 " + x.days + " 天未出勤": "从未出勤 · 入职 " + x.days + " 天") + "</span></li>";
+ih += "<li><span><b>" + esc(x.item.name) + "</b></span>" +
+'<span class="days idle">闲置 ' + x.days + " 天</span></li>";
 });
-ih += '</ul><p style="margin:10px 0 0;font-size:13px;color:var(--ink-soft)">长期闲置的物品，可考虑提前办理退休，释放编制。</p></div>';
+ih += '</ul></div>';
 $("idleCard").innerHTML = ih;
 }
 renderStorageInfo();
@@ -1584,9 +1584,9 @@ renderAttendance();
 function renderAttIdle() {
 var idle = idleItems();
 if (!idle.length) { $("attIdle").innerHTML = ""; return;}
-$("attIdle").innerHTML = '<div class="notice idle" style="margin-top:12px"><b>闲置预警：</b>以下在编物品已连续 30 天以上未出勤——<br>' +
+$("attIdle").innerHTML = '<div class="notice idle" style="margin-top:12px"><b>闲置预警：</b>以下在编物品闲置超过 30 天——<br>' +
 idle.map(function (x) {
-return "「" + esc(x.item.name) + "」" + (x.last? "已 " + x.days + " 天未出勤": "从未出勤（入职 " + x.days + " 天）");
+return "「" + esc(x.item.name) + "」闲置 " + x.days + " 天";
 }).join("；") + "</div>";
 }
 function shiftMonth(ym, delta) {
