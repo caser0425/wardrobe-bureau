@@ -435,7 +435,21 @@
 .xmas-banner p{margin:4px 0 0;font-size:13px;opacity:.92}
 .xmas-snow{position:absolute;top:-10px;color:#fff;opacity:.85;animation:xfall linear infinite;pointer-events:none}
 @keyframes xfall{to{transform:translateY(90px) rotate(180deg);opacity:.15}}
-.seal.xmas{mask-image:none;-webkit-mask-image:none;opacity:1}
+.seal.xmas{mask-image:none;-webkit-mask-image:none;opacity:1;border-color:var(--red-bright);color:var(--red-bright)}
+
+.medal-wrap{text-align:center;padding:6px 0 2px}
+.medal-ribbon{width:74px;height:44px;margin:0 auto -16px;position:relative;z-index:0}
+.medal-ribbon::before,.medal-ribbon::after{content:"";position:absolute;top:0;width:30px;height:48px;background:linear-gradient(180deg,#b03a2e,#8c2b21);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.medal-ribbon::before{left:4px;transform:rotate(14deg)}
+.medal-ribbon::after{right:4px;transform:rotate(-14deg);background:linear-gradient(180deg,#1e7a46,#14532d)}
+.medal{position:relative;z-index:1;width:138px;height:138px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f6c453 45%,#d99a26 75%,#b97e14);border:3px solid #a8740f;box-shadow:0 10px 24px rgba(150,100,10,.35),inset 0 0 0 6px rgba(255,248,220,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6b4a08;animation:medalPop .45s cubic-bezier(.2,1.6,.4,1)}
+.medal::before{content:"";position:absolute;inset:9px;border:2px dashed rgba(122,84,10,.55);border-radius:50%}
+.medal-tree{font-size:40px;line-height:1.1}
+.medal-name{font-family:var(--serif);font-weight:900;font-size:17px;letter-spacing:.14em;margin-top:2px}
+.medal-sub{font-size:10.5px;letter-spacing:.3em;margin-top:3px;opacity:.85}
+@keyframes medalPop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.medal-text{font-size:14.5px;line-height:1.75;margin:14px 4px 0;color:var(--ink)}
+.medal-sign{font-size:12.5px;color:var(--ink-soft);margin-top:8px;letter-spacing:.08em}
 .seal.xmas::after{content:"\1F385";position:absolute;top:-20px;right:-10px;font-size:26px;transform:rotate(14deg)}
 </style>
   </head>
@@ -704,7 +718,7 @@
 (function () {
 "use strict";
 var KEY = "ywbz_trial_v1";
-var APP_VERSION = "1.4.0"; // 与小程序统一版本线；页脚落款与数据管理区展示
+var APP_VERSION = "1.4.1"; // 与小程序统一版本线；页脚落款与数据管理区展示
 var DENSITY_KEY = "ywbz_density";
 function getDensity() { try { return localStorage.getItem(DENSITY_KEY) === "small" ? "small" : "large"; } catch (e) { return "large"; } }
 function setDensity(d) { try { localStorage.setItem(DENSITY_KEY, d === "small" ? "small" : "large"); } catch (e) {} }
@@ -1149,7 +1163,8 @@ var j = a2.indexOf(id);
 if (j >= 0) a2.splice(j, 1); else a2.push(id);
 if (!a2.length) delete state.attendance[dateStr];
 } else if (i < 0 && dateStr.slice(5) === "12-25") {
-showMsg("圣诞出勤奖章", "12月25日圣诞节出勤，特颁此章。\n该物品今日出勤已登记，局长辛苦了。", "收下奖章");
+var _mi=(state.items||[]).filter(function(x){return x.id===id;})[0];
+showMsg("", "", "收下奖章", null, '<div class="medal-wrap"><div class="medal-ribbon"></div><div class="medal"><div class="medal-tree">🎄</div><div class="medal-name">圣诞出勤</div><div class="medal-sub">★ 衣编局颁发 ★</div></div><p class="medal-text">兹有「'+esc(_mi?_mi.name:"该物品")+'」于圣诞佳节坚守岗位、如期出勤，<br/>特颁此章，以资鼓励。今日出勤已登记在册。</p><p class="medal-sign">衣物编制管理局 · 12月25日</p></div>');
 }
 }
 function lastAttDate(id) {
@@ -1263,11 +1278,27 @@ if (isOverdue(item)) h += '<span class="badge overdue">应退未退</span>';
 return h;
 }
 
-/* 圣诞元素（v1.3.8）：仅12月24-25日显示，26日起自动恢复，不写存储 */
-function isXmas(){var d=new Date();return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25);}
+/* 节日元素（v1.3.9）：圣诞12月24-27日，元旦仅1月1日，自动恢复，不写存储 */
+function isXmas(){var d=new Date();return d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=27;}
+function isNewYear(){var d=new Date();return d.getMonth()===0&&d.getDate()===1;}
+function annualReportHTML(){
+var yr=new Date().getFullYear()-1,counts={};
+Object.keys(state.attendance).forEach(function(d){if(d.slice(0,4)===String(yr))state.attendance[d].forEach(function(id){counts[id]=(counts[id]||0)+1;});});
+var items=state.items||[];if(!items.length)return "";
+var diligent=null,lying=null,costKing=null;
+items.forEach(function(it){var c=counts[it.id]||0;
+if(!diligent||c>(counts[diligent.id]||0))diligent=it;
+if(!lying||c<(counts[lying.id]||0)||(c===(counts[lying.id]||0)&&String(it.buyDate||"")<String(lying.buyDate||"")))lying=it;
+var tc=totalCount(it);if(tc>0&&(+it.price||0)>0){var cp=(+it.price)/tc;if(!costKing||cp>costKing.cp)costKing={it:it,cp:cp};}});
+function row(t,it,extra){return it?'<p style="margin:4px 0"><b>'+t+'：</b>'+esc(it.name)+(extra?'（'+extra+'）':'')+'</p>':"";}
+return '<div class="xmas-banner" style="text-align:left"><b>\u2728 '+yr+' 编制内衣服年度述职</b>'
++row("最勤衣服",diligent,(counts[diligent.id]||0)+" 次出勤")
++row("躺平冠军",lying,(counts[lying.id]||0)+" 次出勤")
++(costKing?row("单次成本之王",costKing.it,money(costKing.cp)+"/次"):"")
++'<p>新的一年，编制继续，闲置的抓紧出勤。</p></div>';}
 function renderXmas(){
 var b=$("xmasBanner");
-if(b){if(isXmas()){var sn="";for(var i=0;i<18;i++){sn+='<span class="xmas-snow" style="left:'+(i*5.5)+'%;font-size:'+(10+(i%3)*4)+'px;animation-duration:'+(2.6+(i%5)*0.7)+'s;animation-delay:'+(i*0.23)+'s">\u2744</span>';}
+if(b){if(isNewYear()){b.innerHTML=annualReportHTML();}else if(isXmas()){var sn="";for(var i=0;i<18;i++){sn+='<span class="xmas-snow" style="left:'+(i*5.5)+'%;font-size:'+(10+(i%3)*4)+'px;animation-duration:'+(2.6+(i%5)*0.7)+'s;animation-delay:'+(i*0.23)+'s">\u2744</span>';}
 b.innerHTML='<div class="xmas-banner">'+sn+'<b>\u2603 圣诞快乐</b><p>今日全员出勤，穿得暖一点。</p></div>';}else b.innerHTML="";}
 var t=$("idleTitle");if(t)t.innerHTML='<span class="no">五、</span>'+(isXmas()?"闲置预警 · 圣诞了还躺平？":"闲置预警");
 var s=document.querySelector(".seal");if(s)s.classList.toggle("xmas",isXmas());
