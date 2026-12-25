@@ -704,7 +704,7 @@
 (function () {
 "use strict";
 var KEY = "ywbz_trial_v1";
-var APP_VERSION = "1.3.8"; // 与小程序统一版本线；页脚落款与数据管理区展示
+var APP_VERSION = "1.4.0"; // 与小程序统一版本线；页脚落款与数据管理区展示
 var DENSITY_KEY = "ywbz_density";
 function getDensity() { try { return localStorage.getItem(DENSITY_KEY) === "small" ? "small" : "large"; } catch (e) { return "large"; } }
 function setDensity(d) { try { localStorage.setItem(DENSITY_KEY, d === "small" ? "small" : "large"); } catch (e) {} }
@@ -1268,7 +1268,7 @@ function isXmas(){var d=new Date();return d.getMonth()===11&&(d.getDate()===24||
 function renderXmas(){
 var b=$("xmasBanner");
 if(b){if(isXmas()){var sn="";for(var i=0;i<18;i++){sn+='<span class="xmas-snow" style="left:'+(i*5.5)+'%;font-size:'+(10+(i%3)*4)+'px;animation-duration:'+(2.6+(i%5)*0.7)+'s;animation-delay:'+(i*0.23)+'s">\u2744</span>';}
-b.innerHTML='<div class="xmas-banner">'+sn+'<b>\u2603 圣诞快乐</b><p>编制内衣服今日特批出勤，穿得暖一点。</p></div>';}else b.innerHTML="";}
+b.innerHTML='<div class="xmas-banner">'+sn+'<b>\u2603 圣诞快乐</b><p>今日全员出勤，穿得暖一点。</p></div>';}else b.innerHTML="";}
 var t=$("idleTitle");if(t)t.innerHTML='<span class="no">五、</span>'+(isXmas()?"闲置预警 · 圣诞了还躺平？":"闲置预警");
 var s=document.querySelector(".seal");if(s)s.classList.toggle("xmas",isXmas());
 }
