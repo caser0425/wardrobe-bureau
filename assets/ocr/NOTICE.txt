@@ -1,0 +1,9 @@
+Local screenshot text recognition engine (lazy-loaded, runs in browser):
+- Tesseract.js 5.1.1 (tesseract.min.js, worker.min.js) - Apache License 2.0
+  https://github.com/naptha/tesseract.js
+- Tesseract.js-core 5.1.0 (core*.txt shards, base64 of tesseract-core-*-lstm.wasm.js)
+  Apache License 2.0 - https://github.com/naptha/tesseract.js-core
+- chi_sim / eng traineddata (4.0.0 fast, chi-*.txt / eng-*.txt shards)
+  Apache License 2.0 - https://github.com/tesseract-ocr/tessdata_fast
+Shards are base64 text splits of the above files for static hosting;
+reconstructed in the browser on first use. Screenshots never leave the device.
