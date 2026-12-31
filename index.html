@@ -84,7 +84,7 @@
   .list-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--paper-2);color:inherit;padding:10px 0;min-height:52px}
   .list-row:first-of-type{border-top:none}
   .lr-main{flex:1;min-width:0}
-  .lr-name{font-family:var(--serif);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lr-name{font-family:var(--serif);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:clip}
   .center-note{text-align:center;margin-top:10px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--red);background:var(--red);color:#fff;padding:8px 16px;border-radius:6px;font-size:14.5px;font-weight:700;min-height:44px}
   .btn.ghost{background:transparent;color:var(--red)}
@@ -121,15 +121,15 @@
   .thumb{width:74px;height:74px;flex:0 0 74px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:var(--paper-2);display:block}
   .thumb-ph{display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-weight:700;color:var(--ink-soft);font-size:14px;padding:4px}
   .item-info{flex:1;min-width:0}
-  .item-name{display:block;font-family:var(--serif);font-weight:900;font-size:16.5px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item-name{display:block;font-family:var(--serif);font-weight:900;font-size:16.5px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip}
   .item-meta{display:block;font-size:12.8px;color:var(--ink-soft);line-height:1.5}
   .item-meta b{color:var(--ink);font-weight:700}
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .cell{position:relative;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgba(60,45,20,.08);padding:6px;color:inherit;text-align:left;transition:border-color .15s,background .15s}
   .cell img,.cell .cell-ph{width:100%;height:94px;object-fit:cover;border-radius:6px;display:block;border:1px solid var(--line);background:var(--paper-2);box-sizing:border-box}
   .cell .cell-ph{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;color:var(--ink-soft)}
-  .cell-name{display:block;font-family:var(--serif);font-size:13px;font-weight:700;margin:5px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cell-sub{display:block;font-size:11.5px;color:var(--ink-soft);margin:1px 1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cell-name{display:block;font-family:var(--serif);font-size:13px;font-weight:700;margin:5px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+  .cell-sub{display:block;font-size:11.5px;color:var(--ink-soft);margin:1px 1px 2px;white-space:nowrap;overflow:hidden;text-overflow:clip}
   .cell.overdue{border-color:var(--red-bright);background:var(--warn-bg)}
   .cell.checked{border-color:var(--ok);background:var(--ok-bg)}
   .cell .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:14px;display:none;align-items:center;justify-content:center;line-height:1;z-index:1}
@@ -144,10 +144,10 @@
   .att-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow)}
   .att-row.on{border-color:var(--ok)}
   .att-row .thumb{width:52px;height:52px;flex:0 0 52px}
-  .att-name{display:block;font-family:var(--serif);font-weight:900;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .att-name{display:block;font-family:var(--serif);font-weight:900;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:clip}
   .att-badges{display:block;margin:1px 0}
   .att-badges .badge{margin-left:0;margin-right:5px;vertical-align:0}
-  .att-meta{display:block;font-size:12.8px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .att-meta{display:block;font-size:12.8px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:clip}
   .att-btn{flex:0 0 92px;width:92px}
   .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .cal-title{font-family:var(--serif);font-weight:900;font-size:16px}
@@ -183,7 +183,7 @@
   .pair-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--paper-2);color:inherit;padding:7px 0;min-height:58px}
   .pair-row:first-of-type{border-top:none}
   .pair-thumb{width:44px;height:44px;flex:0 0 44px;border-radius:7px;object-fit:cover;border:1px solid var(--line);background:var(--paper-2);display:block}
-  .pair-name{flex:1;min-width:0;font-family:var(--serif);font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pair-name{flex:1;min-width:0;font-family:var(--serif);font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:clip}
   .pair-count{color:var(--ink-soft);font-size:13px;flex:none}
   .pair-row .chev{color:var(--ink-soft);flex:none}
   .field{margin-bottom:14px}
@@ -230,6 +230,8 @@
 
 
   /* 套装编组 */
+  .chips.one-row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .chips.one-row button{flex:none}
   .filter-row{display:grid;grid-template-columns:44px 1fr;gap:4px 8px;align-items:start;margin-bottom:2px}
   .filter-label{font-family:var(--serif);font-weight:700;color:var(--ink-soft);padding-top:9px;font-size:14px}
   .filter-row .chips{margin-bottom:8px}
@@ -398,7 +400,7 @@
   @keyframes medal-stamp-in{0%{opacity:0;transform:rotate(-12deg) scale(1.9)}100%{opacity:.94;transform:rotate(-12deg) scale(1)}}
   @media (prefers-reduced-motion:reduce){*{transition:none !important}.xb-snow span{animation:none;opacity:.75;top:6px}.medal-wrap,.medal-disc::after,.medal-spark,.medal-stamp{animation:none}}
 
-  /* 小程序新功能同步（批量/AI/云备份/客服/入编申请等） */
+  /* 小程序新功能同步（批量/搭配体检/云备份/客服/入编申请等） */
   .new-seal{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;margin-left:7px;border:1.5px solid var(--seal);border-radius:4px;color:var(--seal);background:rgba(200,16,46,.06);font-family:var(--serif);font-size:12px;font-weight:900;transform:rotate(-4deg);vertical-align:2px}
   .feature-hero{position:relative;overflow:hidden}
   .feature-hero .hero-seal{position:absolute;right:16px;top:14px;width:54px;height:54px;border:2px solid var(--seal);border-radius:50%;color:var(--seal);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:25px;font-weight:900;transform:rotate(8deg);background:rgba(200,16,46,.05)}
@@ -513,7 +515,7 @@
 <script>
 "use strict";
 /* ============ 编制规则（移植自小程序 utils/rules.js，默认值一致） ============ */
-var APP_VERSION="1.15.0";
+var APP_VERSION="1.18.2";
 var DEFAULT_CATS = ["衣服","鞋","包","首饰"];
 /* 套装编组：场合/季节与竞品同口径，另加「四季」；免费 6 套，会员不限 */
 var OUTFIT_OCCASIONS=["日常","工作","正式","运动","旅游"];
@@ -1532,7 +1534,7 @@ function wireDensity(scope,rerender){
 "use strict";
 /* ============ 小程序新功能同步：独立状态 ============
    申请/意见/次数/会员试用状态存独立键，不进台账 state、不进备份卡；
-   老台账键与照片库完全不动。云端、真实 AI、客服与兑换码在静态试用版
+   老台账键与照片库完全不动。云端、云端功能、客服与兑换码在静态试用版
    用本机流程模拟并明确标注，正式版走微信小程序。 */
 var FEATURE_KEY="ywbz_trial_features_v1";
 var GUIDE_VERSION="1.15.0";
@@ -1719,12 +1721,12 @@ var fUi={
   cloudBusy:false,cloudStatus:"尚未查询模拟云端状态"
 };
 var FEATURE_TITLES={
-  batch:"批量入编",ai:"AI 今日搭配",cloud:"云端备份与衣橱体检",poster:"穿搭日记海报",
-  doctor:"AI 衣物医生",apply:"入编申请",redeem:"会员兑换码",share:"分享领会员",
+  batch:"批量入编",ai:"今日搭配",health:"衣橱体检",cloud:"云端备份",poster:"穿搭日记海报",
+  doctor:"衣物医生",apply:"入编申请",redeem:"会员兑换码",share:"分享领会员",
   guide:"操作手册",feedback:"局长意见箱",service:"联系局长客服"
 };
 
-var MINI_ONLY_PAGES={ai:1,cloud:1,poster:1,doctor:1,redeem:1,feedback:1,service:1};
+var MINI_ONLY_PAGES={ai:1,health:1,cloud:1,poster:1,doctor:1,redeem:1,feedback:1,service:1};
 function renderMiniOnly(view,page){
   var title=FEATURE_TITLES[page]||"该功能";
   view.innerHTML=featureHead(title,"微信小程序专属功能")+
@@ -1822,7 +1824,7 @@ function renderHome(){
     "<div class='doc-meta'><span>衣编〔2026〕第 1 号</span><span>v"+APP_VERSION+" 公开试用 · 示例数据</span><span>签发：局长（你本人）</span></div>"+
     "<hr class='red-rule'><hr class='red-rule thin'>"+
   "</header>"+
-  "<p class='notice neutral'><b>网页版 v"+APP_VERSION+" · 与小程序同步</b>：批量入编（台账 + 号）、二级类目、套装、一键抠图、操作手册、分享领会员、入编申请可直接用；AI 今日搭配、衣橱体检、穿搭海报、AI 衣物医生、云端备份、会员兑换、客服与意见箱为<b>微信小程序专属</b>，入口保留，点开会提示去小程序使用（微信搜「衣物编制册」）。老档案、照片与出勤不丢，改动存本机。</p>"+
+  "<p class='notice neutral'><b>网页版 v"+APP_VERSION+" · 与小程序同步</b>：批量入编（台账 + 号）、二级类目、套装、一键抠图、操作手册、分享领会员、入编申请可直接用；今日搭配、衣橱体检、穿搭海报、衣物医生、云端备份、会员兑换、客服与意见箱为<b>微信小程序专属</b>，入口保留，点开会提示去小程序使用（微信搜「衣物编制册」）。老档案、照片与出勤不丢，改动存本机。</p>"+
   "<div class='btn-row' style='margin:0 0 14px'><button type='button' class='btn plain grow' id='home-tour'>新功能导览</button>"+
   "<button type='button' class='btn ghost grow' id='home-guide'>操作手册</button></div>"+
   "<div class='card' style='margin-top:14px'><div class='stat-grid'>"+
@@ -2220,6 +2222,8 @@ function renderOutfits(){
   var view=$("view-outfits");
   if(!view)return;
   var today=todayStr(),all=outfitsList();
+  var showFilters=all.length>6;
+  if(!showFilters){ui.outfitOccasion="全部";ui.outfitSeason="全部";ui.outfitQuery="";}
   var q=ui.outfitQuery.trim();
   var list=all.filter(function(o){
     if(ui.outfitOccasion!=="全部"&&o.occasion!==ui.outfitOccasion)return false;
@@ -2229,27 +2233,45 @@ function renderOutfits(){
   }).sort(function(a,b){
     var ta=outfitAllPresent(a,today)?0:1,tb=outfitAllPresent(b,today)?0:1;
     if(ta!==tb)return ta-tb;
+    var sr=function(o){var m=new Date().getMonth()+1;
+      var cur=(m>=3&&m<=5)?"春季":(m>=6&&m<=8)?"夏季":(m>=9&&m<=11)?"秋季":"冬季";
+      return o.season===cur?0:(o.season==="四季"?1:2);};
+    if(sr(a)!==sr(b))return sr(a)-sr(b);
     return outfitJointDates(b).length-outfitJointDates(a).length||
-      (a.createdAt<b.createdAt?1:-1);
+      (a.createdAt<b.createdAt?1:(a.createdAt>b.createdAt?-1:0));
   });
   var recs=recommendedOutfits();
   var todayDone=all.filter(function(o){return outfitAllPresent(o,today);}).length;
-  function filterRow(label,options,current,attr){
-    return "<div class='filter-row'><span class='filter-label'>"+label+"</span>"+
-      "<div class='chips' role='group' aria-label='"+label+"筛选'>"+
-      ["全部"].concat(options).map(function(x){
-        return "<button type='button' data-"+attr+"='"+esc(x)+"' aria-pressed='"+(x===current)+"'>"+esc(x)+"</button>";
-      }).join("")+"</div></div>";
+  function filterChipsHtml(){
+    var sel=[],rest=[];
+    OUTFIT_OCCASIONS.forEach(function(x){
+      var b="<button type='button' data-outfit-occ='"+esc(x)+"' aria-pressed='"+(x===ui.outfitOccasion)+"'>"+esc(x)+"</button>";
+      (x===ui.outfitOccasion?sel:rest).push(b);
+    });
+    OUTFIT_SEASONS.slice().sort(function(a,b){
+      var m=new Date().getMonth()+1;
+      var cur=(m>=3&&m<=5)?"春季":(m>=6&&m<=8)?"夏季":(m>=9&&m<=11)?"秋季":"冬季";
+      var rk=function(s){return s===cur?0:(s==="四季"?1:2);};
+      return rk(a)-rk(b);
+    }).forEach(function(x){
+      var b="<button type='button' data-outfit-season='"+esc(x)+"' aria-pressed='"+(x===ui.outfitSeason)+"'>"+esc(x)+"</button>";
+      (x===ui.outfitSeason?sel:rest).push(b);
+    });
+    var allOn=ui.outfitOccasion==="全部"&&ui.outfitSeason==="全部";
+    return "<div class='chips one-row' role='group' aria-label='套装筛选'>"+
+      "<button type='button' data-outfit-clear='1' aria-pressed='"+allOn+"'>全部</button>"+
+      sel.join("")+rest.join("")+"</div>";
   }
   var html="<h2 class='sec page-top' style='margin-top:0;padding-top:calc(20px + env(safe-area-inset-top,0px))'><span class='no'>§</span>套装编组</h2>"+
-  "<p class='subtitle'>几件衣服编成一套固定班底：一键全员记出勤，整套单次成本 = 整套总价 ÷ 联合出勤次数。"+
-  (ui.member?"会员不限套数，海报随便生成。":"免费可建 "+FREE_OUTFIT_LIMIT+" 套（已建 "+all.length+" 套），会员不限套数 + 套装海报。")+"</p>"+
+  (all.length
+    ? "<p class='subtitle'>共 "+all.length+" 套 · "+(ui.member?"会员不限套数":"免费可建 "+FREE_OUTFIT_LIMIT+" 套")+"</p>"
+    : "<p class='subtitle'>几件衣服编成一套固定班底：一键全员记出勤，整套单次成本 = 整套总价 ÷ 联合出勤次数。"+
+      (ui.member?"会员不限套数，海报随便生成。":"免费可建 "+FREE_OUTFIT_LIMIT+" 套（已建 0 套），会员不限套数 + 套装海报。")+"</p>")+
   "<div class='notice neutral' style='margin-top:0'>共 <b>"+all.length+" 套</b>编组 · 今日全员出勤 <b>"+todayDone+" 套</b>"+
   "<div class='btn-row'><button type='button' class='btn grow' id='outfit-new'>＋ 新建套装</button>"+
   "<button type='button' class='btn ghost grow' id='outfit-goto-attend'>去出勤页打卡</button></div></div>"+
-  filterRow("场合",OUTFIT_OCCASIONS,ui.outfitOccasion,"outfit-occ")+
-  filterRow("季节",OUTFIT_SEASONS,ui.outfitSeason,"outfit-season")+
-  "<input class='search' id='outfit-search' type='search' placeholder='搜索套装或成员…' value='"+esc(ui.outfitQuery)+"' aria-label='搜索套装或成员'>";
+  (showFilters?filterChipsHtml()+
+  "<input class='search' id='outfit-search' type='search' placeholder='搜索套装或成员…' value='"+esc(ui.outfitQuery)+"' aria-label='搜索套装或成员'>":"");
   if(recs.length){
     html+="<h2 class='sec'><span class='no'>§</span>搭配推荐</h2>"+
     "<p class='subtitle'>按真实出勤记录在本机算出：这几组常一起穿，存为套装后就能一键全员打卡。</p>"+
@@ -2262,10 +2284,11 @@ function renderOutfits(){
         "<button type='button' class='btn small' data-rec-save='"+idx+"'>存为套装</button></div>";
     }).join("");
   }
-  html+="<div class='toolbar'><span class='count'>"+esc(ui.outfitOccasion)+" · "+esc(ui.outfitSeason)+" · "+list.length+" 套</span></div>";
+  if(showFilters)html+="<div class='toolbar'><span class='count'>"+esc(ui.outfitOccasion)+" · "+esc(ui.outfitSeason)+" · "+list.length+" 套</span></div>";
   if(!list.length){
     html+="<div class='empty'><div class='big'>"+(all.length?"这个筛选下还没有套装":"还没有套装编组")+"</div><div>"+
-      (all.length?"换个场合或季节看看，或新建一套。":"点「新建套装」选几件常一起穿的衣服成套；上方有搭配推荐时，也可直接存为套装。")+
+      (all.length?"换个场合或季节看看，或清除筛选。":"点「新建套装」选几件常一起穿的衣服成套；上方有搭配推荐时，也可直接存为套装。")+
+      (all.length?"<div class='btn-row' style='justify-content:center;margin-top:10px'><button type='button' class='btn ghost' id='outfit-clear-filters'>清除筛选</button></div>":"")+
       "</div></div>";
   }else{
     html+=list.map(outfitCardHtml).join("");
@@ -2276,13 +2299,21 @@ function renderOutfits(){
     ui.tab="attend";renderAll();showView("attend");
   });
   view.querySelectorAll("[data-outfit-occ]").forEach(function(b){
-    b.addEventListener("click",function(){ui.outfitOccasion=b.dataset.outfitOcc;renderOutfits();});
+    b.addEventListener("click",function(){
+      ui.outfitOccasion=ui.outfitOccasion===b.dataset.outfitOcc?"全部":b.dataset.outfitOcc;renderOutfits();});
   });
   view.querySelectorAll("[data-outfit-season]").forEach(function(b){
-    b.addEventListener("click",function(){ui.outfitSeason=b.dataset.outfitSeason;renderOutfits();});
+    b.addEventListener("click",function(){
+      ui.outfitSeason=ui.outfitSeason===b.dataset.outfitSeason?"全部":b.dataset.outfitSeason;renderOutfits();});
   });
+  var clearAll=function(){ui.outfitOccasion="全部";ui.outfitSeason="全部";ui.outfitQuery="";renderOutfits();};
+  view.querySelectorAll("[data-outfit-clear]").forEach(function(b){
+    b.addEventListener("click",clearAll);
+  });
+  var clearBtn=$("outfit-clear-filters");
+  if(clearBtn)clearBtn.addEventListener("click",clearAll);
   var search=$("outfit-search");
-  search.addEventListener("input",function(){
+  if(search)search.addEventListener("input",function(){
     ui.outfitQuery=search.value;
     var pos=search.selectionStart;
     renderOutfits();
@@ -2895,7 +2926,7 @@ function renderDetail(){
       (checkedToday?"✓ 今日已出勤（点此取消）":"今日出勤打卡")+"</button>"+
       "<div class='btn-row'><button type='button' class='btn plain grow' id='detail-edit'>编辑档案</button>"+
       "<button type='button' class='btn plain grow' id='detail-retire'>办理退休</button></div>"+
-      "<button type='button' class='btn ghost block' id='detail-doctor'>AI 衣物医生"+newSealHtml("doctor")+"</button>";
+      "<button type='button' class='btn ghost block' id='detail-doctor'>衣物医生"+newSealHtml("doctor")+"</button>";
   }
   html+="<button type='button' class='btn danger block' id='detail-delete'>删除档案</button>";
 
@@ -3056,7 +3087,7 @@ function renderEdit(it){
     "<div class='cutout-row'>"+
       "<button type='button' class='cutout-btn' id='cutout-keep'>一键抠图原尺寸</button>"+
       "<button type='button' class='cutout-btn trim' id='cutout-trim'>一键抠图去空白</button></div>"+
-    "<p class='cutout-note'>一键抠图：AI 在本机识别主体、把背景抠成透明，不上传照片。每天免费 1 次，之后看激励视频抠一次；会员每天 20 次。成功应用才计次，取消不计。首次使用需加载抠图模型（约 7MB），之后秒开。</p>"+
+    "<p class='cutout-note'>一键抠图：本机识别主体、把背景抠成透明，不上传照片。每天免费 1 次，之后看激励视频抠一次；会员每天 20 次。成功应用才计次，取消不计。首次使用需加载抠图模型（约 7MB），之后秒开。</p>"+
     "<div class='field'><div class='field-label' id='name-label'>物品名称</div>"+
       "<input class='field-input' id='f-name' maxlength='30' aria-label='物品名称' placeholder='如：藏青羊毛大衣' value='"+esc(it?it.name:"")+"'></div>"+
     "<div class='field'><div class='field-label'>类别（一级）</div>"+
@@ -3331,8 +3362,8 @@ function openSubCatLibrary(cat,onChange){
   render();
 }
 
-/* ============ 一键抠图（AI 本机处理，不上传） ============
-   AI 识别主体并抠成透明，复杂背景（桌面、墙面）也能抠；首次使用
+/* ============ 一键抠图（本机处理，不上传） ============
+   本机识别主体并抠成透明，复杂背景（桌面、墙面）也能抠；首次使用
    懒加载随包模型（约 7MB），之后秒开，加载失败回退本地算法。
    原尺寸：画布大小不变；去空白：裁掉四周透明边。结果为透明 PNG，
    走原有照片存储（IndexedDB），备份卡/Excel/证件照照常带图。 */
@@ -3401,7 +3432,7 @@ function openCutoutPreview(mode,onApplied){
   });
   run();
 }
-/* AI 抠图：u2netp 模型（assets/cutout/，随包打包）+ ONNX Runtime Web，
+/* 一键抠图：u2netp 模型（assets/cutout/，随包打包）+ ONNX Runtime Web，
    点抠图时才懒加载，在本机推理，不上传照片。模型加载/推理失败时
    回退到本地颜色洪水算法（收紧阈值 + 只抠与四边连通的背景，主体
    内部的高光/浅色不会被吃出洞）。滑杆调的是边缘松紧：往右抠得
@@ -4125,9 +4156,9 @@ function handleBatchFiles(files){
   });
 }
 
-/* ============ AI 今日搭配（试用版在本机按台账计算，不上传） ============ */
-var AI_SCENES=["通勤","休闲","正式","运动"];
-var AI_TEMPS=["冷","凉","适中","热"];
+/* ============ 今日搭配（试用版在本机按台账计算，不上传） ============ */
+var OUTFIT_SCENES=["通勤","休闲","正式","运动"];
+var OUTFIT_TEMPS=["冷","凉","适中","热"];
 function aiActiveList(){
   return activeItems(S.items).map(function(it){
     var idle=idleInfo(it,S.attendance,todayStr());
@@ -4215,16 +4246,16 @@ function aiLocalSets(){
 function renderAiOutfit(view){
   var list=aiActiveList();
   var must=list.filter(function(x){return x.id===fUi.aiMust;})[0];
-  var html=featureHead("AI 今日搭配","从已有单品里配今日穿搭，优先拉闲置超 30 天的出勤。网页版在本机按台账计算，不上传照片、价格和备注；小程序版走云端 AI。")+
+  var html=featureHead("今日搭配","从已有单品里配今日穿搭，优先拉闲置超 30 天的出勤。网页版在本机按台账计算，不上传照片、价格和备注；小程序版走小程序版。")+
   "<div class='card'>"+
-    "<div class='field-label'>场景</div>"+chipsHtml("ai-scene",AI_SCENES,fUi.aiScene)+
-    "<div class='field-label'>体感温度</div>"+chipsHtml("ai-temp",AI_TEMPS,fUi.aiTemp)+
+    "<div class='field-label'>场景</div>"+chipsHtml("ai-scene",OUTFIT_SCENES,fUi.aiScene)+
+    "<div class='field-label'>体感温度</div>"+chipsHtml("ai-temp",OUTFIT_TEMPS,fUi.aiTemp)+
     "<div class='field'><div class='field-label'>必穿件（可选）</div><select class='field-input' id='ai-must' aria-label='必穿件'>"+
       "<option value=''>不限定</option>"+list.slice().sort(function(a,b){return b.idleDays-a.idleDays;}).map(function(x){
         return "<option value='"+esc(x.id)+"'"+(x.id===fUi.aiMust?" selected":"")+">"+esc(x.name)+"（"+esc(x.cat)+(x.idleDays>30?" · 闲置 "+x.idleDays+" 天":"")+"）</option>";
       }).join("")+"</select></div>"+
     "<button type='button' class='btn block' id='ai-generate'>生成 3 套搭配</button>"+
-    "<div class='muted small center-note'>"+gateQuotaText("outfit","AI 搭配")+" · 当前在编 "+list.length+" 件"+(must?" · 必穿「"+esc(must.name)+"」":"")+"</div>"+
+    "<div class='muted small center-note'>"+gateQuotaText("outfit","今日搭配")+" · 当前在编 "+list.length+" 件"+(must?" · 必穿「"+esc(must.name)+"」":"")+"</div>"+
   "</div>";
   if(fUi.aiSets.length){
     html+=fUi.aiSets.map(function(set,idx){
@@ -4248,7 +4279,7 @@ function renderAiOutfit(view){
   $("ai-must").addEventListener("change",function(){fUi.aiMust=this.value;renderFeature();});
   $("ai-generate").addEventListener("click",function(){
     if(list.length<2){toast("至少登记 2 件在编单品才能搭配");return;}
-    withDailyGate("outfit","AI 今日搭配",function(done){
+    withDailyGate("outfit","今日搭配",function(done){
       var sets=aiLocalSets();
       if(!sets.length){toast("单品太少，配不出一套");return;}
       fUi.aiSets=sets;fUi.aiWorn=-1;done();renderFeature();
@@ -4438,7 +4469,7 @@ function renderCloudHealth(view){
     ? "上次模拟备份 "+cloud.lastBackupAt.slice(0,16).replace("T"," ")+" · "+cloud.lastItems+" 件"+
       (cloud.lastPhotos?" · 照片 "+cloud.lastPhotos+" 张":" · 未含照片")
     : "还没备份过";
-  var html=featureHead("云端备份与衣橱体检","小程序版备份到你的微信云空间并按账号隔离；网页版用本机快照模拟同一流程，不联网。云备份为会员权益，恢复与回滚不设门槛。")+
+  var html=featureHead("云端备份","小程序版备份到你的微信云空间并按账号隔离；网页版用本机快照模拟同一流程，不联网。云备份为会员权益，恢复与回滚不设门槛。")+
   "<div class='card'><h3 class='card-title'>云端备份"+(ui.member?"":"<span class='badge vip'>会员</span>")+"</h3>"+
     "<div class='muted'>当前台账 "+S.items.length+" 件 · 本地照片 "+photoCount+" 张</div>"+
     "<div class='muted small' style='margin-top:5px'>"+esc(lastText)+"<br>"+esc(fUi.cloudStatus)+"</div>"+
@@ -4665,7 +4696,7 @@ function makeDailyPoster(tpl,data,done){
 }
 function renderPoster(view){
   var data=posterData(),tpl=posterTemplate(fUi.posterTpl);
-  var html=featureHead("穿搭日记海报","把今日出勤或 AI 搭配做成杂志风海报。基础模板免费；高级模板每日首免、之后看激励视频生成一次，会员不限。")+
+  var html=featureHead("穿搭日记海报","把今日出勤或 今日搭配做成杂志风海报。基础模板免费；高级模板每日首免、之后看激励视频生成一次，会员不限。")+
   "<div class='card'>"+
     (data.items.length
       ? "<div class='muted small'>"+data.dateLabel+(data.isToday?" · 今日出勤":" · 最近出勤")+
@@ -4676,7 +4707,7 @@ function renderPoster(view){
             " · 出勤 "+totalWear(it,S.attendance)+" 次"+(idle.days>30?" · 闲置复活":"")+"</span></div>";
         }).join("")+
         (fUi.posterReason?"<div class='report-box'>"+esc(fUi.posterReason)+"</div>":"")
-      : "<div class='muted'>还没有出勤记录。先记一次出勤，或去「AI 今日搭配」生成一套再来做海报。</div>")+
+      : "<div class='muted'>还没有出勤记录。先记一次出勤，或去「今日搭配」生成一套再来做海报。</div>")+
     "<div class='field-label' style='margin-top:16px'>海报模板</div><div class='tpl-grid'>"+
     POSTER_TEMPLATES.map(function(t){
       var locked=t.premium&&!ui.member&&featureState.posterTemplates.indexOf(t.id)<0;
@@ -4719,7 +4750,7 @@ function renderPoster(view){
 </script>
 <script>
 "use strict";
-/* ============ AI 衣物医生 + 复合材质 ============ */
+/* ============ 衣物医生 + 复合材质 ============ */
 var DOCTOR_FABRICS=["棉","真丝","羊毛/羊绒","羽绒","皮革","牛仔","亚麻","化纤","针织","其他"];
 var DOCTOR_GUIDES=[
   {keys:["真丝","桑蚕丝","丝绸"],title:"真丝",wash:"冷水手洗或干洗，用中性/真丝专用洗涤剂，忌碱性洗衣粉与漂白；浸泡不超 5 分钟，轻压勿拧。",dry:"阴凉通风处反面晾干，忌暴晒与烘干；半干时低温垫布熨烫。",store:"叠放或宽肩衣架悬挂，避光防潮，樟脑丸勿直接接触。",stain:"油渍先撒滑石粉吸油再轻洗；水渍整件过水均匀晾干，避免局部水印。"},
@@ -4842,7 +4873,7 @@ function renderDoctor(view){
     fUi.doctorComp=normalizeComposition(it.fabricProfile.composition);
   }
   var ev=evaluateComposition(fUi.doctorComp);
-  var html=featureHead("AI 衣物医生","给单品开洗护处方，并按水洗标成分占比评价复合材质。网页版在本机生成，不上传；小程序版可拍照识水洗标，照片只识别不保存。")+
+  var html=featureHead("衣物医生","给单品开洗护处方，并按水洗标成分占比评价复合材质。网页版在本机生成，不上传；小程序版可手动录成分，照片只识别不保存。")+
   "<div class='card'>";
   if(!it){
     html+="<div class='empty'><div class='big'>台账还是空的</div><div>先登记一件衣服，再来问诊。</div></div></div>";
@@ -4852,7 +4883,7 @@ function renderDoctor(view){
     act.map(function(x){
       return "<option value='"+esc(x.id)+"'"+(x.id===it.id?" selected":"")+">"+esc(x.name)+"（"+esc(catLabel(x))+"）</option>";
     }).join("")+"</select></div>"+
-    "<button type='button' class='btn block' id='doctor-label'>拍照/选图识水洗标</button>"+
+    "<button type='button' class='btn block' id='doctor-label'>手动录入成分</button>"+
     (fUi.doctorLabelPhoto?"<img class='label-preview' src='"+esc(fUi.doctorLabelPhoto)+"' alt='水洗标照片预览'>"+
       "<div class='muted small'>试用版不上传照片：请对照水洗标，在下方粘贴成分文字或手动添加成分，评价在本机算。</div>":"")+
     "<div class='field' style='margin-top:12px'><div class='field-label'>粘贴成分文字（可选）</div>"+
@@ -4885,7 +4916,7 @@ function renderDoctor(view){
   html+="<div class='field-label' style='margin-top:16px'>面料（已按名称预选，可改）</div>"+
     chipsHtml("doctor-fabric",DOCTOR_FABRICS,fUi.doctorFabric)+
     "<button type='button' class='btn block' id='doctor-generate'>"+(fUi.doctorGuide?"再查一次":"生成洗护指南")+"</button>"+
-    "<div class='muted small center-note'>"+gateQuotaText("doctor","衣物医生")+"；识水洗标与医生共用次数</div>"+
+    "<div class='muted small center-note'>"+gateQuotaText("doctor","衣物医生")+"；录成分与医生共用次数</div>"+
     (fUi.doctorGuide?"<div class='report-box'>"+esc(fUi.doctorGuide)+"</div>"+
       "<button type='button' class='btn plain block' id='doctor-copy'>复制指南</button>":"")+
   "</div>";
@@ -4898,7 +4929,7 @@ function renderDoctor(view){
   $("doctor-parse").addEventListener("click",function(){
     var comp=parseCompositionText($("doctor-comp-text").value);
     if(!comp.length){toast("没识别到成分，试试「棉95% 氨纶5%」这种写法");return;}
-    withDailyGate("doctor","衣物医生识水洗标",function(done){
+    withDailyGate("doctor","衣物医生录成分",function(done){
       fUi.doctorComp=comp;done();renderFeature();toast("成分已识别并评价");
     });
   });
@@ -4931,7 +4962,7 @@ function renderDoctor(view){
   });
   wireChips(view,"doctor-fabric",function(v){fUi.doctorFabric=v;renderFeature();});
   $("doctor-generate").addEventListener("click",function(){
-    withDailyGate("doctor","AI 衣物医生",function(done){
+    withDailyGate("doctor","衣物医生",function(done){
       fUi.doctorGuide=doctorGuideText(fUi.doctorFabric);
       done();renderFeature();
     });
@@ -5253,10 +5284,10 @@ function renderShareMember(view){
 var GUIDE_SECTIONS=[
   {title:"批量入编",body:"台账点 + 号选「批量入编（多图）」，一次最多 30 件。先设默认类目、二级类目、季节、价格，再预览逐张改名、改类、改价、移除；满编件标红驳回并写原因，其余照常入编。名称留空自动占位，价格留空按 0 元临时工。"},
   {title:"套装与联合出勤",body:"套装页按场合（日常/工作/正式/运动/旅游）和季节筛选，一键全员记出勤。整套单次成本 = 整套总价 ÷ 联合出勤次数；联合次数按成员同日全部到场推导，老打卡自动计入。免费 6 套，会员不限并可生成套装海报。"},
-  {title:"AI 四件套",body:"AI 今日搭配按场景、体感和必穿件生成 3 套，可记出勤、存套装、做海报；衣橱体检给闲置率、单次成本和评级；穿搭海报把今日出勤做成杂志风图片；AI 衣物医生按面料给洗护指南。搭配、深度体检、高级海报、医生都是每日首免，之后看激励视频生成一次，会员不限。AI 四件套为微信小程序专属，本渠道入口点开会提示去小程序。"},
+  {title:"本地四件套",body:"今日搭配按场景、体感和必穿件生成 3 套，可记出勤、存套装、做海报；衣橱体检给闲置率、单次成本和评级；穿搭海报把今日出勤做成杂志风图片；衣物医生按面料给洗护指南。搭配、深度体检、高级海报、医生都是每日首免，之后看激励视频生成一次，会员不限。本地四件套为微信小程序专属，本渠道入口点开会提示去小程序。"},
   {title:"一键抠图",body:"编辑档案里点「一键抠图」，照片在本机处理不上传。每天免费 1 次，之后看激励视频抠一次；会员每天 20 次免广告。成功应用才计次，取消不计。本渠道不能看激励视频，免费次数用完请明天再来或去小程序。"},
-  {title:"拍照识水洗标",body:"医生页拍照或选图识别成分占比，按透气、保暖、抗起球、抗缩水、好打理五维评价；识别不准可手动 ±5 修正，存入面料档案后详情页长期显示。与衣物医生共用每日次数。"},
-  {title:"会员与兑换码",body:"会员解锁云备份、Excel 带照片导出、套装不限、AI 不限次、抠图每天 20 次和皮肤印章全开。衣服数量、自建类目、备份卡导出永远免费。兑换码在小程序「我的 → 会员中心 → 兑换码」，一码一用绑定微信，已是会员叠加时长，永久会员不消耗码。本渠道不能开通或兑换会员。"},
+  {title:"手动录成分",body:"医生页拍照或选图识别成分占比，按透气、保暖、抗起球、抗缩水、好打理五维评价；识别不准可手动 ±5 修正，存入面料档案后详情页长期显示。与衣物医生共用每日次数。"},
+  {title:"会员与兑换码",body:"会员解锁云备份、Excel 带照片导出、套装不限、功能不限次、抠图每天 20 次和皮肤印章全开。衣服数量、自建类目、备份卡导出永远免费。兑换码在小程序「我的 → 会员中心 → 兑换码」，一码一用绑定微信，已是会员叠加时长，永久会员不消耗码。本渠道不能开通或兑换会员。"},
   {title:"分享领会员",body:"小红书或抖音发帖带截图和话题 #衣物编制册 #衣物编制册小程序，点赞 ≥30、评论 ≥50、浏览 ≥1500 任一达标，截图找客服核实领兑换码。每人限领一次，刷量不算。"},
   {title:"客服与意见箱",body:"联系局长客服直接进微信客服会话；意见箱可结构化投递功能建议、问题反馈、使用疑问，每天最多 5 条，投递后在「我的反馈」看处理状态与局长回复。客服与意见箱为微信小程序专属，本渠道不能使用。"},
   {title:"入编申请",body:"想买先申请：500 元内冷静 3 天、500–3000 元 7 天、3000 元以上 14 天。局长（你本人）看编制名额、撞编查重、同类闲置和单次成本预测再批示；批准走一进一出校验后入编，驳回计入本月省下金额。"},
@@ -5264,7 +5295,7 @@ var GUIDE_SECTIONS=[
 ];
 var TOUR_PAGES=[
   {title:"批量入编",body:"一次选最多 30 张照片，先设定默认类目、二级、季节和价格，预览逐张修正后一键入编。满编件只驳回它自己，不整批陪跑。"},
-  {title:"套装编组 + AI 帮忙",body:"套装一键全员出勤；AI 搭配、衣橱体检、穿搭海报、衣物医生每日首免，之后看激励视频生成一次，会员不限。云备份会员专属，恢复永远不设门槛。"},
+  {title:"套装编组 + 本地规则帮忙",body:"套装一键全员出勤；今日搭配、衣橱体检、穿搭海报、衣物医生每日首免，之后看激励视频生成一次，会员不限。云备份会员专属，恢复永远不设门槛。"},
   {title:"有事找局长",body:"分享达标领会员兑换码；意见箱结构化投递；客服直达微信会话；想买先走入编申请冷静期，自己批自己。"}
 ];
 function showGuideTour(start){
@@ -5312,7 +5343,7 @@ function feedbackTodayCount(){
 function renderFeedback(view){
   var today=feedbackTodayCount();
   var list=featureState.feedback.slice().sort(function(a,b){return a.seq<b.seq?1:-1;});
-  view.innerHTML=featureHead("局长意见箱","网页版不能直达微信云端：这里先存本机草稿并生成投递文本，正式投递请到微信小程序「我的 → 局长意见箱」。")+
+  view.innerHTML=featureHead("局长意见箱","网页版不能直达微信云端：这里先存本机草稿并生成投递文本，正式投递请到微信小程序「我的 → 其他 → 局长意见箱」。")+
   "<div class='card'><h3 class='card-title'>写一条意见</h3>"+
     chipsHtml("feedback-type",FEEDBACK_TYPES,fUi.feedbackType)+
     "<div class='field' style='margin-top:12px'><textarea class='field-input' id='feedback-content' maxlength='500' placeholder='写清楚遇到了什么、希望怎么改（5–500 字）' aria-label='意见内容'></textarea></div>"+
@@ -5342,7 +5373,7 @@ function renderFeedback(view){
     if(!saveFeatureState()){featureState.feedback.pop();featureState.feedbackSeq-=1;return;}
     renderFeature();
     showModal({title:"已存本机草稿",
-      content:"意见字第 "+rec.seq+" 号尚未投递。复制投递文本后，到微信小程序「衣物编制册」→ 我的 → 局长意见箱粘贴提交，局长才能收到并回复。",
+      content:"意见字第 "+rec.seq+" 号尚未投递。复制投递文本后，到微信小程序「衣物编制册」→ 我的 → 其他 → 局长意见箱粘贴提交，局长才能收到并回复。",
       confirmText:"复制投递文本",cancelText:"知道了",
       onConfirm:function(){copyText(feedbackCopyText(rec),"投递文本已复制");}});
   });
@@ -5790,10 +5821,10 @@ function renderMember(){
     ["套装编组 · 一键全员出勤","免费 "+FREE_OUTFIT_LIMIT+" 套","不限套数 + 套装海报"],
     ["备份卡导出与导入","支持","支持"],
     ["云端备份（换手机自动恢复）","手动备份卡","会员云备份"],
-    ["AI 今日搭配","每日首免 · 之后看视频","不限次"],
-    ["AI 衣橱体检","简版免费 · 深度每日首免","深度不限次"],
+    ["今日搭配","每日首免 · 之后看视频","不限次"],
+    ["衣橱体检","简版免费 · 深度每日首免","深度不限次"],
     ["穿搭日记海报","基础免费 · 高级每日首免","高级不限"],
-    ["AI 衣物医生 / 识水洗标","共用每日首免","不限次"],
+    ["衣物医生 / 录成分","共用每日首免","不限次"],
     ["皮肤与限定印章","看视频解锁","全部直接解锁"],
     ["一键抠图去背景（原尺寸 / 去空白）","每天 1 次 · 之后看视频","每天 20 次"],
     ["导出台账 Excel（带照片）","—","会员专享"],
@@ -5816,13 +5847,13 @@ function renderMember(){
         "<span class='plan-old' style='display:block'>"+(pl.old||"&nbsp;")+"</span>"+
         "<span class='plan-note' style='display:block'>"+pl.note+"</span></button>";
     }).join("")+"</div>"+
-  "<p class='notice neutral' style='margin-top:0'><b>免费功能不收回。</b>衣服数量、分类与编制、出勤打卡两边都不限，会员只解锁云备份、AI 深度功能、皮肤印章与导出等新增价值。</p>"+
+  "<p class='notice neutral' style='margin-top:0'><b>免费功能不收回。</b>衣服数量、分类与编制、出勤打卡两边都不限，会员只解锁云备份、深度功能、皮肤印章与导出等新增价值。</p>"+
   "<div class='perm' role='table' aria-label='功能权限对比'>"+
     "<div class='perm-row perm-head'><span>功能权限</span><span>免费版</span><span class='perm-vip'>会员</span></div>"+
     perms.map(function(r){
       return "<div class='perm-row'><span>"+r[0]+"</span><span class='perm-free'>"+r[1]+"</span><span class='perm-vip'>"+r[2]+"</span></div>";
     }).join("")+"</div>"+
-  "<p class='muted small' style='margin:0 2px 12px'>会员开通、兑换码、云备份与 AI 功能为微信小程序专属，本渠道只展示权益表。微信搜「衣物编制册」开通后在小程序里使用。</p>"+
+  "<p class='muted small' style='margin:0 2px 12px'>会员开通、兑换码、云备份与 相关功能为微信小程序专属，本渠道只展示权益表。微信搜「衣物编制册」开通后在小程序里使用。</p>"+
   "<button type='button' class='btn plain block' id='member-redeem'>有兑换码？点此兑换</button>"+
   "<button type='button' class='btn ghost block' id='member-share'>分享领会员：发帖达标领兑换码</button>"+
   (ui.member
@@ -5841,7 +5872,7 @@ function renderMember(){
   if(buy)buy.addEventListener("click",function(){
     var pl=memberPlanOf(ui.memberPlan);
     showModal({title:"开通"+pl.name+"？",
-      content:"会员要在微信小程序里开通，本渠道不能购买。微信搜「衣物编制册」→ 我的 → 开通会员（"+pl.name+" ¥"+pl.price+(pl.unit||"")+"），解锁云备份、Excel、套装不限、AI 不限次与抠图每天 20 次。",
+      content:"会员要在微信小程序里开通，本渠道不能购买。微信搜「衣物编制册」→ 我的 → 开通会员（"+pl.name+" ¥"+pl.price+(pl.unit||"")+"），解锁云备份、Excel、套装不限、功能不限次与抠图每天 20 次。",
       showCancel:false,confirmText:"知道了"});
   });
   var cancel=$("member-cancel");
@@ -5866,10 +5897,10 @@ function renderMine(){
     "<div class='rule'><div class='rule-t'>一进一出</div><div class='muted'>每个分类都有编制上限，满编后新增会被驳回：先为一件同类物品办理退休，名额释放后再进新的。</div></div>"+
     "<div class='rule'><div class='rule-t'>应退未退</div><div class='muted'>服役期 = 购入日期 + 对应年限。到期未办退休的会出现在总览的「应退未退」名单里。</div></div>"+
     "<div class='rule'><div class='rule-t'>出勤与单次成本</div><div class='muted'>在详情页点「今日出勤打卡」记录穿着；旧衣服可在编辑档案里填「录入前已穿次数」，总出勤 = 录入前 + 打卡，单次成本 = 购买价格 ÷ 总出勤次数。闲置预警与「常和它一起出勤」仍按真实打卡日期算，超过 30 天未打卡触发闲置预警，按闲置天数从多到少排。</div></div>"+
-    "<div class='rule'><div class='rule-t'>二级类目</div><div class='muted'>一级分类下可挂二级类目（如衣服 → 上衣/裤子/外套），只管整理与筛选：台账点一级分类后可按二级筛，编制数仍按一级算，不影响满编规则。在编辑档案或「我的 → 二级类目库」里增删改名，改名同步物品，删除后物品变未分类。</div></div>"+
-    "<div class='rule'><div class='rule-t'>一键抠图</div><div class='muted'>编辑档案照片下方有「一键抠图原尺寸 / 去空白」：AI 在本机识别主体、把背景抠成透明，不上传照片。每天免费 1 次，之后看激励视频抠一次；会员每天 20 次免广告。成功应用才计次，边缘不满意可调强度，保存前可恢复原图。</div></div>"+
+    "<div class='rule'><div class='rule-t'>二级类目</div><div class='muted'>一级分类下可挂二级类目（如衣服 → 上衣/裤子/外套），只管整理与筛选：台账点一级分类后可按二级筛，编制数仍按一级算，不影响满编规则。在编辑档案或「我的 → 配置 → 二级类目库」里增删改名，改名同步物品，删除后物品变未分类。</div></div>"+
+    "<div class='rule'><div class='rule-t'>一键抠图</div><div class='muted'>编辑档案照片下方有「一键抠图原尺寸 / 去空白」：本机识别主体、把背景抠成透明，不上传照片。每天免费 1 次，之后看激励视频抠一次；会员每天 20 次免广告。成功应用才计次，边缘不满意可调强度，保存前可恢复原图。</div></div>"+
     "<div class='rule'><div class='rule-t'>批量入编与入编申请</div><div class='muted'>台账 + 号可批量选最多 30 张照片入编，满编件单独驳回。想买先走入编申请：500 元内冷静 3 天、500–3000 元 7 天、3000 元以上 14 天，自己看名额、查重、单次成本再批示。</div></div>"+
-    "<div class='rule'><div class='rule-t'>AI 与云备份</div><div class='muted'>AI 搭配、深度体检、高级海报、衣物医生每日首免，之后看激励视频生成一次，会员不限。云备份会员专属，恢复与回滚不设门槛；本地备份卡导出始终免费。</div></div>"+
+    "<div class='rule'><div class='rule-t'>搭配体检与云备份</div><div class='muted'>今日搭配、深度体检、高级海报、衣物医生每日首免，之后看激励视频生成一次，会员不限。云备份会员专属，恢复与回滚不设门槛；本地备份卡导出始终免费。</div></div>"+
     "<div class='rule'><div class='rule-t'>套装编组</div><div class='muted'>在「套装」页把几件常一起穿的衣服编成一套，按场合（日常/工作/正式/运动/旅游）与季节筛选；一键全员记出勤，出勤页也可按套装快捷打卡、月历当日标出全员到场的套装。联合出勤次数按出勤记录推导（成员同日全部到场算一次，老记录自动计入），整套单次成本 = 整套总价 ÷ 联合出勤次数。「搭配推荐」按真实出勤记录在本机算出常穿组合，可存为套装。免费可建 "+FREE_OUTFIT_LIMIT+" 套，会员不限套数并可生成套装海报；解散套装不影响成员档案与出勤。</div></div>"+
     "<div class='rule'><div class='rule-t'>编制核减</div><div class='muted'>自首次使用之日起，每满 "+st.cycleYears+" 年核减 1 个编制（在总览页办理，任选一个分类 -1）。</div></div>"+
   "</div>";
@@ -5974,10 +6005,18 @@ function renderMine(){
     "<button type='button' class='vip-pill"+(ui.member?" on":"")+"' id='open-member'>"+(ui.member?"会员 · "+esc(memberPlanOf(ui.member).name):"开通会员")+"</button>"+
   "</div>"+
   "<div class='boss-strip'>"+(ui.member
-    ? "<b>体验会员已开通。</b>云端备份、Excel、套装不限、AI 不限次、抠图每天 20 次已解锁；点会员按钮可恢复未开通。"
-    : "<b>会员解锁：</b>云端备份 · Excel 带照片 · 套装不限 · AI 不限次 · 抠图每天 20 次 · 皮肤印章全开。免费功能不收回，衣服数量不限。")+"</div>"+
+    ? "<b>体验会员已开通。</b>云端备份、Excel、套装不限、功能不限次、抠图每天 20 次已解锁；点会员按钮可恢复未开通。"
+    : "<b>会员解锁：</b>云端备份 · Excel 带照片 · 套装不限 · 功能不限次 · 抠图每天 20 次 · 皮肤印章全开。免费功能不收回，衣服数量不限。")+"</div>"+
   "</div>"+
-  "<p class='group-label'>编制管理</p>"+
+  "<p class='group-label'>功能</p>"+
+  "<div class='menu-group'>"+
+    featureRow("ai","skins","c2","今日搭配","本地规则 · 每日首免")+
+    featureRow("health","backup","c3","衣橱体检","简版免费")+
+    featureRow("apply","rules","c1","入编申请","买前冷静期")+
+    featureRow("poster","skins","c2","穿搭日记海报","基础免费")+
+    featureRow("doctor","backup","c3","衣物医生","手动录成分")+
+  "</div>"+
+  "<p class='group-label'>配置</p>"+
   "<div class='menu-group'>"+
     menuRow("presets","presets","c1","预设品类库","已添加 "+presetAdded+"/"+PRESET_CATS.length)+
     menuPanel("presets",presetsHtml)+
@@ -5985,18 +6024,14 @@ function renderMine(){
     menuPanel("subcats",subCatsHtml)+
     menuRow("skins","skins","c2","皮肤中心",curSkin.name)+
     menuPanel("skins",skinsHtml)+
-    featureRow("ai","skins","c2","AI 今日搭配","每日首免")+
-    featureRow("apply","rules","c1","入编申请","买前冷静期")+
-    featureRow("doctor","backup","c3","AI 衣物医生","含识水洗标")+
     menuRow("settings","cats","c1","编制与级别设置",st.cats.length+" 个分类")+
     menuPanel("settings",settingsHtml)+
     menuRow("rules","rules","c2","编制规则","")+
     menuPanel("rules",rulesHtml)+
   "</div>"+
-  "<p class='group-label'>数据</p>"+
+  "<p class='group-label'>数据与备份</p>"+
   "<div class='menu-group'>"+
-    featureRow("cloud","backup","c3","云端备份与衣橱体检",ui.member?"会员已解锁":"备份会员 · 体检首免","<span class='badge vip'>会员</span>")+
-    featureRow("poster","skins","c2","穿搭日记海报","基础免费")+
+    featureRow("cloud","backup","c3","云端备份",ui.member?"会员已解锁":"会员专属","<span class='badge vip'>会员</span>")+
     menuRow("backup","backup","c3","数据备份与恢复",S.items.length+" 件档案")+
     menuPanel("backup",dataHtml)+
     "<button type='button' class='menu-row' id='export-excel'>"+
