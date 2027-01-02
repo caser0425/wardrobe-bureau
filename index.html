@@ -421,6 +421,8 @@
   .report-box{white-space:pre-wrap;background:var(--paper);border:1px solid var(--paper-2);border-radius:9px;padding:13px 14px;line-height:1.75;font-size:14.5px;margin-top:12px;overflow-wrap:anywhere}
   .draft-card{display:flex;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:11px;margin-bottom:10px}
   .draft-card.blocked{border-color:var(--red-bright);background:var(--warn-bg)}
+  .low-field{border-color:#d97706!important;background:#fff8e6!important}
+  .low-hint{color:#b45309;font-size:12px;margin-top:4px}
   .draft-img{width:76px;height:96px;flex:0 0 76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--paper-2)}
   .draft-main{flex:1;min-width:0}
   .draft-main .field-input{min-height:42px;padding:8px 10px;font-size:14.5px}
@@ -511,11 +513,12 @@
 <input type="file" id="photo-file" accept="image/*" hidden>
 <input type="file" id="backup-file" accept="image/png,image/jpeg,.json,application/json" hidden>
 <input type="file" id="batch-file" accept="image/*" multiple hidden>
+<input type="file" id="ocr-file" accept="image/*" multiple hidden>
 <input type="file" id="label-file" accept="image/*" hidden>
 <script>
 "use strict";
 /* ============ 编制规则（移植自小程序 utils/rules.js，默认值一致） ============ */
-var APP_VERSION="1.18.2";
+var APP_VERSION="1.19.1";
 var DEFAULT_CATS = ["衣服","鞋","包","首饰"];
 /* 套装编组：场合/季节与竞品同口径，另加「四季」；免费 6 套，会员不限 */
 var OUTFIT_OCCASIONS=["日常","工作","正式","运动","旅游"];
@@ -1718,11 +1721,12 @@ var fUi={
   doctorItem:"",doctorFabric:"",doctorGuide:"",doctorComp:[],doctorLabelPhoto:"",doctorFiber:"棉",
   applyTab:"pending",applyOpen:"",
   feedbackType:"功能建议",guideOpen:"batch",
-  cloudBusy:false,cloudStatus:"尚未查询模拟云端状态"
+  cloudBusy:false,cloudStatus:"尚未查询模拟云端状态",
+  ocrDrafts:[],ocrBusy:false,ocrStatus:""
 };
 var FEATURE_TITLES={
   batch:"批量入编",ai:"今日搭配",health:"衣橱体检",cloud:"云端备份",poster:"穿搭日记海报",
-  doctor:"衣物医生",apply:"入编申请",redeem:"会员兑换码",share:"分享领会员",
+  doctor:"衣物医生",apply:"入编申请",ocrentry:"截图识别录入",redeem:"会员兑换码",share:"分享领会员",
   guide:"操作手册",feedback:"局长意见箱",service:"联系局长客服"
 };
 
@@ -1769,6 +1773,7 @@ function renderFeature(){
   var view=$("view-feature");
   var page=fUi.page;
   if(page==="batch")renderBatch(view);
+  else if(page==="ocrentry")renderOcrEntry(view);
   else if(page==="ai")renderAiOutfit(view);
   else if(page==="cloud")renderCloudHealth(view);
   else if(page==="poster")renderPoster(view);
@@ -1824,7 +1829,7 @@ function renderHome(){
     "<div class='doc-meta'><span>衣编〔2026〕第 1 号</span><span>v"+APP_VERSION+" 公开试用 · 示例数据</span><span>签发：局长（你本人）</span></div>"+
     "<hr class='red-rule'><hr class='red-rule thin'>"+
   "</header>"+
-  "<p class='notice neutral'><b>网页版 v"+APP_VERSION+" · 与小程序同步</b>：批量入编（台账 + 号）、二级类目、套装、一键抠图、操作手册、分享领会员、入编申请可直接用；今日搭配、衣橱体检、穿搭海报、衣物医生、云端备份、会员兑换、客服与意见箱为<b>微信小程序专属</b>，入口保留，点开会提示去小程序使用（微信搜「衣物编制册」）。老档案、照片与出勤不丢，改动存本机。</p>"+
+  "<p class='notice neutral'><b>网页版 v"+APP_VERSION+" · 与小程序同步</b>：批量入编（台账 + 号）、截图识别录入（我的 → 功能，本地识别试版免费）、二级类目、套装、一键抠图、操作手册、分享领会员、入编申请可直接用；今日搭配、衣橱体检、穿搭海报、衣物医生、云端备份、会员兑换、客服与意见箱为<b>微信小程序专属</b>，入口保留，点开会提示去小程序使用（微信搜「衣物编制册」）。老档案、照片与出勤不丢，改动存本机。</p>"+
   "<div class='btn-row' style='margin:0 0 14px'><button type='button' class='btn plain grow' id='home-tour'>新功能导览</button>"+
   "<button type='button' class='btn ghost grow' id='home-guide'>操作手册</button></div>"+
   "<div class='card' style='margin-top:14px'><div class='stat-grid'>"+
@@ -3999,6 +4004,457 @@ function importBackupFile(file){
 </script>
 <script>
 "use strict";
+/* ============ 截图识别录入（网页版 v1.19.1 本地识别试版） ============
+   浏览器端文字识别：截图不出设备、无密钥无服务器。引擎与模型首次使用
+   才从本站 assets/ocr/ 分片懒加载（约 5MB，之后走缓存），识别失败
+   转手动预填不丢图。解析规则复用小程序版并修三处：空格不计入名字
+   评分、已完成/百亿补贴入噪声、实付行取大（防首位数字被吞）、
+   无标签金额取小作实付候选。双遍识别（原图+二值化）行合并。 */
+var OCR_COUNT_KEY="ywbz_web_ocr_count";
+function ocrCountToday(){
+  try{
+    var g=JSON.parse(localStorage.getItem(OCR_COUNT_KEY)||"{}");
+    if(g.date!==todayStr())return {date:todayStr(),count:0,total:+g.total||0};
+    return {date:g.date,count:+g.count||0,total:+g.total||0};
+  }catch(e){return {date:todayStr(),count:0,total:0};}
+}
+function ocrCountAdd(n){
+  var g=ocrCountToday();g.count+=n;g.total+=n;
+  try{localStorage.setItem(OCR_COUNT_KEY,JSON.stringify(g));}catch(e){}
+  return g;
+}
+var OCR_NOISE_RE=/(订单编号|订单号|交易号|物流|快递|运单|收货地址|收货人|手机号|联系电话|店铺|客服|退款|售后|评价|晒单|加入购物车|立即购买|领券|优惠券|满减|包邮|退货|换货|发票|备注|留言|已签收|已完成|百亿补贴|待收货|待发货|已发货|交易成功|交易关闭|查看详情|再次购买|确认收货|申请售后|运费险|公益宝贝|七天无理由|极速退款|上门取件|搭配|猜你喜欢|为你推荐|相关推荐|看了又看)/;
+var OCR_MARKETING_RE=/(【[^】]*】|\[[^\]]*\]|限时[^，。\s]*|新款|爆款|热卖|同款|明星同款|网红|ins风|高级感|显瘦|显白|百搭|必入|清仓|特价|秒杀|官方旗舰店|旗舰店|专营店|专卖店)/g;
+var OCR_CAT_RULES=[
+  {cat:"鞋",re:/(鞋|靴|凉鞋|拖鞋|运动鞋|板鞋|高跟|玛丽珍|乐福|切尔西|马丁)/},
+  {cat:"包",re:/(包|手提袋|托特|双肩|斜挎|单肩|钱包|卡包|腋下)/},
+  {cat:"首饰",re:/(项链|耳钉|耳环|戒指|手链|手镯|发夹|胸针|吊坠|银饰|金饰)/},
+  {cat:"衣服",re:/(衣|裙|裤|外套|大衣|羽绒|毛衣|衬衫|T恤|卫衣|针织|开衫|马甲|旗袍|西装|风衣|棉服|皮衣|牛仔|半身|连衣|上衣|打底)/}
+];
+var OCR_COLORS=["黑色","白色","红色","蓝色","藏青","灰色","米色","驼色","棕色","粉色","绿色","黄色","紫色","橙色","杏色","卡其","酒红","墨绿","浅蓝","深蓝","奶白","燕麦","焦糖","银色","金色","裸色","军绿","雾霾蓝","香芋紫","克莱因蓝"];
+function ocrCleanName(raw){
+  var s=String(raw||"").replace(OCR_MARKETING_RE," ")
+    .replace(/[¥￥]\s*[\d.,]+/g," ").replace(/\s+/g," ").trim();
+  s=s.split(/[;；|]/)[0].trim();
+  if(s.length>30)s=s.slice(0,30);
+  return s;
+}
+function ocrMoneyOf(text){
+  var m=String(text||"").match(/[¥￥]\s*([\d,]+(?:\.\d{1,2})?)/)||
+        String(text||"").match(/(?:实付|付款|支付|合计|总价|金额)[^\d]{0,6}([\d,]+(?:\.\d{1,2})?)/);
+  if(!m)return null;
+  var v=parseFloat(m[1].replace(/,/g,""));
+  return isFinite(v)&&v>0?v:null;
+}
+function ocrDateOf(text){
+  var m=String(text||"").match(/(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
+  if(!m)return null;
+  var y=+m[1],mo=+m[2],d=+m[3];
+  if(mo<1||mo>12||d<1||d>31)return null;
+  function p(n){return (n<10?"0":"")+n;}
+  return y+"-"+p(mo)+"-"+p(d);
+}
+function ocrParseOrder(lines,cats){
+  var texts=(lines||[]).map(function(l){
+    return typeof l==="string"?l:String((l&&l.text)||"");
+  }).filter(function(t){return t.trim();});
+  var all=texts.join("\n");
+  var platform=/京东|JD\.COM/i.test(all)?"京东"
+    :/拼多多|百亿补贴/.test(all)?"拼多多"
+    :/小红书/.test(all)?"小红书"
+    :/淘宝|天猫|TMALL/i.test(all)?"淘宝":"";
+  var price=null,listPrice=null,priceConf="low";
+  texts.forEach(function(t){
+    if(/实付|实际支付|付款金额|支付金额/.test(t)){
+      var v=ocrMoneyOf(t);
+      if(v&&(price===null||v>price)){price=v;priceConf="high";}
+    }
+  });
+  if(price===null)texts.forEach(function(t){
+    if(/合计|总价|应付|订单金额|商品金额/.test(t)&&!/优惠|立减|红包/.test(t)){
+      var v=ocrMoneyOf(t);
+      if(v&&(price===null||v>price)){price=v;priceConf="mid";}
+    }
+  });
+  var amounts=[];
+  texts.forEach(function(t){
+    var re=/[¥￥]\s*([\d,]+(?:\.\d{1,2})?)/g,m;
+    while((m=re.exec(t))){
+      var v=parseFloat(m[1].replace(/,/g,""));
+      if(isFinite(v)&&v>0)amounts.push(v);
+    }
+  });
+  if(amounts.length){
+    var maxA=Math.max.apply(null,amounts),minA=Math.min.apply(null,amounts);
+    if(price===null){price=minA;priceConf="mid";if(maxA>minA)listPrice=maxA;}
+    else if(maxA>price)listPrice=maxA;
+  }
+  var buyDate=null,dateConf="low";
+  texts.forEach(function(t){
+    if(buyDate)return;
+    if(/下单|创建时间|付款时间|支付时间|成交时间|订单时间/.test(t)){
+      var d=ocrDateOf(t);if(d){buyDate=d;dateConf="high";}
+    }
+  });
+  if(!buyDate)texts.forEach(function(t){
+    if(buyDate)return;
+    var d=ocrDateOf(t);if(d){buyDate=d;dateConf="mid";}
+  });
+  var candidates=texts.filter(function(t){
+    var s=t.trim();
+    if(s.replace(/\s+/g,"").length<4||s.length>60)return false;
+    if(OCR_NOISE_RE.test(s))return false;
+    if(/^[¥￥\d.,\s]+$/.test(s))return false;
+    if(ocrDateOf(s)&&s.length<25)return false;
+    if(/^(颜色|尺码|规格|数量|分类|款式)[：:;；]/.test(s))return false;
+    return true;
+  });
+  candidates.sort(function(a,b){
+    function score(s){
+      var sc=Math.min(s.replace(/\s+/g,"").length,40);
+      OCR_CAT_RULES.forEach(function(r){if(r.re.test(s))sc+=20;});
+      if(/[¥￥]/.test(s))sc-=15;
+      return sc;
+    }
+    return score(b)-score(a);
+  });
+  var name=ocrCleanName(candidates[0]||"");
+  var nameConf=!name?"low":(OCR_CAT_RULES.some(function(r){return r.re.test(name);})?"high":"mid");
+  var cat="";
+  for(var i=0;i<OCR_CAT_RULES.length;i++){
+    if(OCR_CAT_RULES[i].re.test(name)){cat=OCR_CAT_RULES[i].cat;break;}
+  }
+  if(!cat)for(var j=0;j<OCR_CAT_RULES.length;j++){
+    if(OCR_CAT_RULES[j].re.test(all)){cat=OCR_CAT_RULES[j].cat;break;}
+  }
+  var catList=(cats&&cats.length)?cats:["衣服"];
+  if(catList.indexOf(cat)<0)cat=catList[0];
+  var color="";
+  OCR_COLORS.forEach(function(c){if(!color&&all.indexOf(c)>=0)color=c;});
+  var sizeM=all.match(/(?:尺码|规格|鞋码)[：:\s]*([A-Za-z0-9]{1,6}(?:码)?)/)||
+            all.match(/\b(XXS|XS|S|M|L|XL|XXL|XXXL)\b/);
+  var lowFields=[];
+  if(nameConf!=="high")lowFields.push("name");
+  if(priceConf!=="high")lowFields.push("price");
+  if(!buyDate||dateConf==="low")lowFields.push("buyDate");
+  return {name:name,price:price,listPrice:listPrice,buyDate:buyDate,cat:cat,
+    color:color,size:sizeM?sizeM[1]:"",platform:platform,
+    confidence:{name:nameConf,price:priceConf,date:buyDate?dateConf:"low"},
+    lowFields:lowFields};
+}
+/* ---- 引擎懒加载：分片重组 + 模型预置浏览器缓存 ---- */
+var ocrWorkerPromise=null;
+function ocrAssetUrl(p){return new URL("assets/ocr/"+p,document.baseURI).href;}
+function ocrFetchShards(prefix,n){
+  var jobs=[];
+  for(var i=1;i<=n;i++)(function(i){
+    jobs.push(fetch(ocrAssetUrl(prefix+"-"+i+".txt")).then(function(r){
+      if(!r.ok)throw new Error("分片加载失败 "+prefix+"-"+i);
+      return r.text();
+    }));
+  })(i);
+  return Promise.all(jobs).then(function(parts){
+    var bin=atob(parts.join(""));
+    var buf=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    return buf;
+  });
+}
+function ocrIdb(op,key,val){
+  return new Promise(function(resolve,reject){
+    var open=indexedDB.open("keyval-store");
+    open.onupgradeneeded=function(){open.result.createObjectStore("keyval");};
+    open.onsuccess=function(){
+      var tx=open.result.transaction("keyval",op==="get"?"readonly":"readwrite");
+      var req=op==="get"?tx.objectStore("keyval").get(key)
+                         :tx.objectStore("keyval").put(val,key);
+      req.onsuccess=function(){resolve(req.result);};
+      req.onerror=function(){reject(req.error);};
+    };
+    open.onerror=function(){reject(open.error);};
+  });
+}
+function ocrHasSimd(){
+  try{
+    return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+  }catch(e){return false;}
+}
+function ocrLoadWorker(onStatus){
+  if(ocrWorkerPromise)return ocrWorkerPromise;
+  ocrWorkerPromise=(function(){
+    onStatus("正在加载识别引擎（首次约 5MB，之后走缓存，建议 Wi-Fi）…");
+    var libReady=window.Tesseract?Promise.resolve():new Promise(function(res,rej){
+      var s=document.createElement("script");
+      s.src=ocrAssetUrl("tesseract.min.js");
+      s.onload=res;s.onerror=function(){rej(new Error("引擎脚本加载失败"));};
+      document.head.appendChild(s);
+    });
+    return libReady.then(function(){
+      return Promise.all([
+        ocrIdb("get","./chi_sim.traineddata").catch(function(){return null;}),
+        ocrIdb("get","./eng.traineddata").catch(function(){return null;})
+      ]);
+    }).then(function(cached){
+      var jobs=[],seedFailed=false;
+      function seed(prefix,key){
+        return ocrFetchShards(prefix,3).then(function(b){
+          return ocrIdb("put",key,b);
+        }).catch(function(){seedFailed=true;});
+      }
+      if(!cached[0])jobs.push(seed("chi","./chi_sim.traineddata"));
+      if(!cached[1])jobs.push(seed("eng","./eng.traineddata"));
+      jobs.push(ocrFetchShards(ocrHasSimd()?"core-simd":"core",5));
+      return Promise.all(jobs).then(function(r){
+        return {core:r[r.length-1],seedFailed:seedFailed};
+      });
+    }).then(function(r){
+      var core=r.core;
+      var coreUrl=URL.createObjectURL(new Blob([core],{type:"text/javascript"}));
+      return window.Tesseract.createWorker("chi_sim+eng",1,{
+        workerPath:ocrAssetUrl("worker.min.js"),
+        corePath:coreUrl+"#.js",
+        /* 模型缓存写入失败（如存储受限）时降级：跳过缓存直连模型源，
+           截图仍只在本机识别、不上传 */
+        cacheMethod:r.seedFailed?"refresh":"read",
+        logger:function(m){
+          if(m.status==="recognizing text")
+            onStatus("正在识别…"+Math.round((m.progress||0)*100)+"%");
+        }
+      });
+    });
+  })().catch(function(e){ocrWorkerPromise=null;throw e;});
+  return ocrWorkerPromise;
+}
+function ocrImageVariants(file){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+        var w=Math.max(1,Math.round(img.naturalWidth*scale));
+        var h=Math.max(1,Math.round(img.naturalHeight*scale));
+        var c1=document.createElement("canvas");c1.width=w;c1.height=h;
+        c1.getContext("2d").drawImage(img,0,0,w,h);
+        var c2=document.createElement("canvas");c2.width=w;c2.height=h;
+        var ctx2=c2.getContext("2d");ctx2.drawImage(img,0,0,w,h);
+        var data=ctx2.getImageData(0,0,w,h),px=data.data;
+        for(var i=0;i<px.length;i+=4){
+          var g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+          var v=g>170?255:0;
+          px[i]=px[i+1]=px[i+2]=v;
+        }
+        ctx2.putImageData(data,0,0);
+        URL.revokeObjectURL(url);
+        resolve([c1,c2]);
+      }catch(e){URL.revokeObjectURL(url);reject(e);}
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("图片读取失败"));};
+    img.src=url;
+  });
+}
+function ocrCropPhoto(dataUrl){
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.onload=function(){
+      var side=Math.round(Math.min(img.naturalWidth*0.46,img.naturalHeight*0.42));
+      var c=document.createElement("canvas");c.width=side;c.height=side;
+      c.getContext("2d").drawImage(img,0,Math.round(img.naturalHeight*0.12),side,side,0,0,side,side);
+      resolve(c.toDataURL("image/jpeg",0.8));
+    };
+    img.onerror=function(){resolve(dataUrl);};
+    img.src=dataUrl;
+  });
+}
+function renderOcrEntry(view){
+  var cnt=ocrCountToday();
+  var plan=batchPlan(fUi.ocrDrafts);
+  var html=featureHead("截图识别录入",
+    "选购物订单截图，本地识别提取名字、实付价、购买日期，确认后入编。截图不出设备，试版免费。")+
+  "<div class='card'>"+
+    "<p class='muted' style='margin:0 0 8px'>支持淘宝 / 京东 / 拼多多 / 小红书订单截图，一次最多 9 张。"+
+    "首次使用要加载识别引擎约 5MB（之后走缓存），识别在本机完成、截图不上传。"+
+    "网页版试版免费，今日已识别 "+cnt.count+" 张。识别结果请逐项核对，标黄的是没把握的字段。</p>"+
+    "<button type='button' class='btn block' id='ocr-choose'"+(fUi.ocrBusy?" disabled":"")+">"+
+      (fUi.ocrBusy?"识别中…":"选订单截图开始")+"</button>"+
+    (fUi.ocrStatus?"<p class='muted small' id='ocr-status' style='margin:8px 0 0'>"+esc(fUi.ocrStatus)+"</p>":"")+
+  "</div>";
+  if(fUi.ocrDrafts.length){
+    html+="<h2 class='sec'><span class='no'>核</span>确认入编</h2>"+
+      "<p class='subtitle'>可入编 "+plan.okCount+" 件"+(plan.blockedCount?" · 驳回 "+plan.blockedCount+" 件":"")+
+      "。每字段都可改；照片默认整张截图，可点「裁主图」只留左上商品图。</p>"+
+      fUi.ocrDrafts.map(function(d,i){
+        var r=plan.rows[i];
+        function low(f){return d.lowFields&&d.lowFields.indexOf(f)>=0;}
+        return "<div class='draft-card"+(r.blocked?" blocked":"")+"'>"+
+          "<img class='draft-img' src='"+esc(d.photo)+"' alt='订单截图 "+(i+1)+"'>"+
+          "<div class='draft-main'>"+
+            "<input class='field-input"+(low("name")?" low-field":"")+"' data-ocr-name='"+i+"' maxlength='30' placeholder='名称（请填写）' value='"+esc(d.name)+"' aria-label='第 "+(i+1)+" 件名称'>"+
+            (low("name")?"<div class='low-hint'>名称没把握，请核对</div>":"")+
+            "<div class='draft-row'>"+
+              "<select class='field-input' data-ocr-cat='"+i+"' aria-label='第 "+(i+1)+" 件类目'>"+
+                S.settings.cats.map(function(c){return "<option value='"+esc(c)+"'"+(c===d.cat?" selected":"")+">"+esc(c)+"</option>";}).join("")+"</select>"+
+              "<select class='field-input' data-ocr-sub='"+i+"' aria-label='第 "+(i+1)+" 件二级类目'>"+batchSubOptions(d.cat,d.subCat)+"</select>"+
+              "<input class='field-input draft-price"+(low("price")?" low-field":"")+"' data-ocr-price='"+i+"' type='number' min='0' step='any' inputmode='decimal' placeholder='实付价' value='"+esc(d.price)+"' aria-label='第 "+(i+1)+" 件价格'>"+
+            "</div>"+
+            (low("price")?"<div class='low-hint'>价格没把握，请核对"+(d.listPrice?"（截图里还有 ¥"+d.listPrice+"，可能是标价）":"")+"</div>":"")+
+            "<div class='draft-row'>"+
+              "<input class='field-input"+(low("buyDate")?" low-field":"")+"' data-ocr-date='"+i+"' type='date' value='"+esc(d.buyDate||"")+"' aria-label='第 "+(i+1)+" 件购买日期'>"+
+              "<select class='field-input' data-ocr-season='"+i+"' aria-label='第 "+(i+1)+" 件季节'>"+
+                BATCH_SEASONS.map(function(x){return "<option value='"+x+"'"+(x===d.season?" selected":"")+">"+x+"</option>";}).join("")+"</select>"+
+            "</div>"+
+            (low("buyDate")?"<div class='low-hint'>日期没识别到，默认今天，请核对</div>":"")+
+            (d.meta?"<div class='muted small' style='margin-top:6px'>"+esc(d.meta)+"</div>":"")+
+            (r.blocked?"<div class='bright small' style='margin-top:7px'>驳回："+esc(r.reason)+"</div>":"")+
+            "<div class='btn-row' style='margin-top:8px'>"+
+              "<button type='button' class='btn ghost small' data-ocr-crop='"+i+"'>"+(d.cropped?"用整图":"裁主图")+"</button>"+
+              "<button type='button' class='btn ghost small' data-ocr-one='"+i+"'"+(r.blocked?" disabled":"")+">这一件入编</button>"+
+              "<button type='button' class='link danger-link' data-ocr-remove='"+i+"'>移除</button>"+
+            "</div>"+
+          "</div></div>";
+      }).join("")+
+      "<button type='button' class='btn block' id='ocr-import'"+(!plan.okCount||fUi.ocrBusy?" disabled":"")+">一键入编 "+plan.okCount+" 件</button>";
+  }
+  html+="<p class='muted small' style='margin-top:12px'>识别不准时也可以改用手动录入或批量入编。"+
+    "小程序版截图识别录入筹备中，微信搜「衣物编制册」。</p>";
+  view.innerHTML=html;
+  $("ocr-choose").addEventListener("click",function(){$("ocr-file").click();});
+  view.querySelectorAll("[data-ocr-name]").forEach(function(inp){
+    inp.addEventListener("input",function(){fUi.ocrDrafts[+inp.dataset.ocrName].name=inp.value;});
+  });
+  view.querySelectorAll("[data-ocr-price]").forEach(function(inp){
+    inp.addEventListener("change",function(){fUi.ocrDrafts[+inp.dataset.ocrPrice].price=inp.value;renderFeature();});
+  });
+  view.querySelectorAll("[data-ocr-date]").forEach(function(inp){
+    inp.addEventListener("change",function(){fUi.ocrDrafts[+inp.dataset.ocrDate].buyDate=inp.value;});
+  });
+  view.querySelectorAll("[data-ocr-cat]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var d=fUi.ocrDrafts[+sel.dataset.ocrCat];d.cat=sel.value;d.subCat="";renderFeature();
+    });
+  });
+  view.querySelectorAll("[data-ocr-sub]").forEach(function(sel){
+    sel.addEventListener("change",function(){fUi.ocrDrafts[+sel.dataset.ocrSub].subCat=sel.value;});
+  });
+  view.querySelectorAll("[data-ocr-season]").forEach(function(sel){
+    sel.addEventListener("change",function(){fUi.ocrDrafts[+sel.dataset.ocrSeason].season=sel.value;});
+  });
+  view.querySelectorAll("[data-ocr-remove]").forEach(function(b){
+    b.addEventListener("click",function(){fUi.ocrDrafts.splice(+b.dataset.ocrRemove,1);renderFeature();});
+  });
+  view.querySelectorAll("[data-ocr-crop]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var d=fUi.ocrDrafts[+b.dataset.ocrCrop];
+      if(d.cropped){d.photo=d.fullPhoto;d.cropped=false;renderFeature();return;}
+      ocrCropPhoto(d.fullPhoto).then(function(p){
+        d.photo=p;d.cropped=true;renderFeature();
+      });
+    });
+  });
+  view.querySelectorAll("[data-ocr-one]").forEach(function(b){
+    b.addEventListener("click",function(){ocrImport([+b.dataset.ocrOne]);});
+  });
+  var imp=$("ocr-import");
+  if(imp)imp.addEventListener("click",function(){
+    var p=batchPlan(fUi.ocrDrafts);
+    ocrImport(p.rows.filter(function(r){return !r.blocked;}).map(function(r){return r.idx;}));
+  });
+}
+function ocrImport(indexes){
+  if(!indexes.length)return;
+  var p=batchPlan(fUi.ocrDrafts);
+  var snap=cloneState(S),created=[];
+  indexes.forEach(function(idx){
+    var r=p.rows[idx];
+    if(!r||r.blocked)return;
+    var d=fUi.ocrDrafts[idx];
+    var it={id:uid(),name:r.name,cat:r.cat,subCat:r.subCat,price:r.price,
+      buyDate:r.buyDate||todayStr(),note:d.meta||"",priorWearCount:0,
+      photoPath:d.photo,season:r.season,status:"active",retireDate:null,
+      retireDest:null,fabricProfile:null};
+    S.items.push(it);created.push(it);
+  });
+  if(!created.length)return;
+  if(!saveState()){S=snap;return;}
+  created.forEach(function(it){storeItemPhoto(it);});
+  var done={};
+  indexes.forEach(function(i){done[i]=1;});
+  fUi.ocrDrafts=fUi.ocrDrafts.filter(function(_,i){return !done[i];});
+  renderAll();
+  showModal({title:"截图录入完成",
+    content:"已入编 "+created.length+" 件。去台账可逐件补改名称、价格和照片。",
+    confirmText:"去台账看看",cancelText:"留在本页",
+    onConfirm:function(){ui.tab="ledger";renderAll();showView("ledger");},
+    onCancel:function(){renderFeature();}});
+}
+function handleOcrFiles(files){
+  var list=Array.prototype.slice.call(files||[]);
+  if(!list.length)return;
+  var room=9-fUi.ocrDrafts.length;
+  if(room<=0){toast("一次最多 9 张，先入编或移除几张");return;}
+  if(list.length>room){toast("一次最多 9 张，本次只取前 "+room+" 张");list=list.slice(0,room);}
+  fUi.ocrBusy=true;fUi.ocrStatus="正在准备…";renderFeature();
+  function setStatus(s){
+    fUi.ocrStatus=s;
+    var el=$("ocr-status");if(el)el.textContent=s;
+  }
+  ocrLoadWorker(setStatus).then(function(worker){
+    var chain=Promise.resolve(),success=0,failed=0;
+    list.forEach(function(file,fi){
+      chain=chain.then(function(){
+        setStatus("正在识别第 "+(fi+1)+"/"+list.length+" 张…");
+        return Promise.all([compressPhotoFile(file,800),ocrImageVariants(file)])
+        .then(function(r){
+          var photo=r[0],variants=r[1];
+          return worker.recognize(variants[0]).then(function(a){
+            return worker.recognize(variants[1]).then(function(b){
+              var seen={},lines=[];
+              [a,b].forEach(function(res){
+                (res.data.lines||[]).forEach(function(l){
+                  var t=String(l.text||"").trim();
+                  if(t&&!seen[t]){seen[t]=1;lines.push(t);}
+                });
+              });
+              var p=ocrParseOrder(lines,S.settings.cats);
+              var meta=[p.platform,p.color,p.size?("尺码 "+p.size):""]
+                .filter(Boolean).join(" · ");
+              var ok=!!(p.name||p.price);
+              if(ok)success++;else failed++;
+              fUi.ocrDrafts.push({
+                photo:photo,fullPhoto:photo,cropped:false,
+                name:p.name,cat:p.cat,subCat:"",
+                price:p.price==null?"":p.price,
+                buyDate:p.buyDate||todayStr(),season:"四季",
+                listPrice:p.listPrice,lowFields:p.lowFields,
+                meta:ok?meta:"没识别出内容，请手动填写（截图已保留）"
+              });
+            });
+          });
+        }).catch(function(){
+          failed++;
+          return compressPhotoFile(file,800).then(function(photo){
+            fUi.ocrDrafts.push({photo:photo,fullPhoto:photo,cropped:false,
+              name:"",cat:S.settings.cats[0],subCat:"",price:"",
+              buyDate:todayStr(),season:"四季",listPrice:null,
+              lowFields:["name","price","buyDate"],
+              meta:"识别失败，请手动填写（截图已保留）"});
+          }).catch(function(){});
+        });
+      });
+    });
+    return chain.then(function(){
+      if(success)ocrCountAdd(success);
+      fUi.ocrBusy=false;
+      fUi.ocrStatus="识别完成：成功 "+success+" 张"+(failed?"，失败 "+failed+" 张已转手动填写":"")+"。请逐项核对后入编。";
+      renderFeature();
+    });
+  }).catch(function(e){
+    fUi.ocrBusy=false;
+    fUi.ocrStatus="识别引擎加载失败（"+String(e&&e.message||e)+"）。检查网络后点「选订单截图开始」即可重试，或改用手动录入/批量入编，截图没有上传。";
+    renderFeature();
+  });
+}
+
 /* ============ 批量入编（小程序 v1.11.0） ============ */
 var BATCH_SEASONS=["春","夏","秋","冬","四季"];
 function batchPlan(drafts){
@@ -4011,10 +4467,11 @@ function batchPlan(drafts){
     if(!name)name=fallbackName(sim,cat,null);
     var row={idx:idx,name:name,cat:cat,subCat:String(d.subCat||"").slice(0,10),
       price:price,season:BATCH_SEASONS.indexOf(d.season)>=0?d.season:"",
+      buyDate:/^20\d{2}-\d{2}-\d{2}$/.test(d.buyDate||"")?d.buyDate:todayStr(),
       blocked:false,reason:""};
     var err=quotaCheck(sim,S.settings,cat,price,null);
     if(err){row.blocked=true;row.reason=err.replace(/^驳回：/,"").split("\n")[0];}
-    else sim.push({id:"__batch_"+idx,name:name,cat:cat,price:price,buyDate:todayStr(),status:"active"});
+    else sim.push({id:"__batch_"+idx,name:name,cat:cat,price:price,buyDate:row.buyDate,status:"active"});
     return row;
   });
   return {rows:rows,
@@ -4044,6 +4501,7 @@ function renderBatch(view){
   "<button type='button' class='btn block' id='batch-choose'"+(fUi.batchBusy?" disabled":"")+">"+
     (fUi.batchBusy?"正在处理照片…":fUi.batchDrafts.length?"继续选照片（已选 "+fUi.batchDrafts.length+" 张）":"选照片开始")+"</button>"+
   (fUi.batchDrafts.length?"<button type='button' class='btn ghost block' id='batch-apply-all'>把默认套用到全部已选</button>":"")+
+  "<button type='button' class='btn ghost block' id='batch-to-ocr'>有订单截图？试试截图识别录入（本地识别）</button>"+
   "</div>";
   if(fUi.batchDrafts.length){
     html+="<h2 class='sec'><span class='no'>预</span>预览修正</h2>"+
@@ -4082,6 +4540,7 @@ function renderBatch(view){
     $(id).addEventListener("input",syncDefaults);
   });
   $("batch-choose").addEventListener("click",function(){syncDefaults();$("batch-file").click();});
+  $("batch-to-ocr").addEventListener("click",function(){openFeature("ocrentry",{returnTo:fUi.returnTo});});
   var applyAll=$("batch-apply-all");
   if(applyAll)applyAll.addEventListener("click",function(){
     syncDefaults();
@@ -4117,7 +4576,7 @@ function renderBatch(view){
     var snap=cloneState(S),created=[];
     p.rows.forEach(function(r){
       if(r.blocked)return;
-      var it={id:uid(),name:r.name,cat:r.cat,subCat:r.subCat,price:r.price,buyDate:todayStr(),
+      var it={id:uid(),name:r.name,cat:r.cat,subCat:r.subCat,price:r.price,buyDate:r.buyDate||todayStr(),
         note:"",priorWearCount:0,photoPath:fUi.batchDrafts[r.idx].photo,season:r.season,
         status:"active",retireDate:null,retireDest:null,fabricProfile:null};
       S.items.push(it);created.push(it);
@@ -5283,6 +5742,7 @@ function renderShareMember(view){
 /* ============ 操作手册 / 导览 ============ */
 var GUIDE_SECTIONS=[
   {title:"批量入编",body:"台账点 + 号选「批量入编（多图）」，一次最多 30 件。先设默认类目、二级类目、季节、价格，再预览逐张改名、改类、改价、移除；满编件标红驳回并写原因，其余照常入编。名称留空自动占位，价格留空按 0 元临时工。"},
+  {title:"截图识别录入",body:"「我的 → 功能 → 截图识别录入」选淘宝/京东/拼多多/小红书订单截图，一次最多 9 张，本地识别提取名字、实付价、购买日期，截图不出设备。首次要加载识别引擎约 5MB，之后走缓存。识别结果逐项核对，标黄字段没把握；可一键入编也可逐件入编，失败自动转手动填写不丢图。网页版试版免费。"},
   {title:"套装与联合出勤",body:"套装页按场合（日常/工作/正式/运动/旅游）和季节筛选，一键全员记出勤。整套单次成本 = 整套总价 ÷ 联合出勤次数；联合次数按成员同日全部到场推导，老打卡自动计入。免费 6 套，会员不限并可生成套装海报。"},
   {title:"本地四件套",body:"今日搭配按场景、体感和必穿件生成 3 套，可记出勤、存套装、做海报；衣橱体检给闲置率、单次成本和评级；穿搭海报把今日出勤做成杂志风图片；衣物医生按面料给洗护指南。搭配、深度体检、高级海报、医生都是每日首免，之后看激励视频生成一次，会员不限。本地四件套为微信小程序专属，本渠道入口点开会提示去小程序。"},
   {title:"一键抠图",body:"编辑档案里点「一键抠图」，照片在本机处理不上传。每天免费 1 次，之后看激励视频抠一次；会员每天 20 次免广告。成功应用才计次，取消不计。本渠道不能看激励视频，免费次数用完请明天再来或去小程序。"},
@@ -6013,6 +6473,7 @@ function renderMine(){
     featureRow("ai","skins","c2","今日搭配","本地规则 · 每日首免")+
     featureRow("health","backup","c3","衣橱体检","简版免费")+
     featureRow("apply","rules","c1","入编申请","买前冷静期")+
+    featureRow("ocrentry","presets","c3","截图识别录入","本地识别 · 试版免费")+
     featureRow("poster","skins","c2","穿搭日记海报","基础免费")+
     featureRow("doctor","backup","c3","衣物医生","手动录成分")+
   "</div>"+
@@ -6357,6 +6818,10 @@ $("fab").addEventListener("click",function(){
 });
 $("batch-file").addEventListener("change",function(e){
   handleBatchFiles(e.target.files);
+  e.target.value="";
+});
+$("ocr-file").addEventListener("change",function(e){
+  handleOcrFiles(e.target.files);
   e.target.value="";
 });
 $("label-file").addEventListener("change",function(e){
